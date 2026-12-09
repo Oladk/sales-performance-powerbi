@@ -1,0 +1,52 @@
+table Produits
+
+	column 'Marge 2025' = CALCULATE(SUM(Ventes[ca_usd]) - SUM(Ventes[cout_usd]), Calendrier[annee] = 2025)
+		dataType: double
+		formatString: #,0
+		summarizeBy: none
+		isHidden
+
+	column 'Classe ABC' = VAR m = Produits[Marge 2025] VAR p = Produits[produit] VAR total = SUM(Produits[Marge 2025]) VAR cumul = SUMX(FILTER(Produits, Produits[Marge 2025] > m || (Produits[Marge 2025] = m && Produits[produit] <= p)), Produits[Marge 2025]) RETURN IF(ISBLANK(m), "Sans vente en 2025", IF(DIVIDE(cumul, total) <= 0.8, "A", IF(DIVIDE(cumul, total) <= 0.95, "B", "C")))
+		dataType: string
+		summarizeBy: none
+
+	column produit
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: produit
+
+	column nom
+		dataType: string
+		summarizeBy: none
+		sourceColumn: nom
+
+	column marque
+		dataType: string
+		summarizeBy: none
+		sourceColumn: marque
+
+	column categorie
+		dataType: string
+		summarizeBy: none
+		sourceColumn: categorie
+
+	column sous_categorie
+		dataType: string
+		summarizeBy: none
+		sourceColumn: sous_categorie
+
+	column couleur
+		dataType: string
+		summarizeBy: none
+		sourceColumn: couleur
+
+	partition Produits = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DossierDonnees & "produits.parquet")),
+				    Types = Table.TransformColumnTypes(Source, {{"produit", Int64.Type}, {"nom", type text}, {"marque", type text}, {"categorie", type text}, {"sous_categorie", type text}, {"couleur", type text}})
+				in
+				    Types
+

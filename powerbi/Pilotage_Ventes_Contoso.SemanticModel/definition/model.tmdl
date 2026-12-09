@@ -1,0 +1,19 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table Ventes
+ref table Clients
+ref table Produits
+ref table Magasins
+ref table Calendrier
+ref table Change
+ref table Devises
+
+ref cultureInfo fr-FR

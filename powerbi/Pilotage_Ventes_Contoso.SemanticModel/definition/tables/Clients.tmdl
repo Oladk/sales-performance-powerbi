@@ -1,0 +1,37 @@
+table Clients
+
+	column client
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: client
+
+	column pays
+		dataType: string
+		summarizeBy: none
+		sourceColumn: pays
+
+	column continent
+		dataType: string
+		summarizeBy: none
+		sourceColumn: continent
+
+	column genre
+		dataType: string
+		summarizeBy: none
+		sourceColumn: genre
+
+	column tranche_age
+		dataType: string
+		summarizeBy: none
+		sourceColumn: tranche_age
+
+	partition Clients = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DossierDonnees & "clients.parquet")),
+				    Types = Table.TransformColumnTypes(Source, {{"client", Int64.Type}, {"pays", type text}, {"continent", type text}, {"genre", type text}, {"tranche_age", type text}})
+				in
+				    Types
+

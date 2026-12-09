@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+# données brutes : 66 Mo, re-téléchargées et vérifiées par scripts/01_telecharger.py
+data/01_brut/
+scripts/support/node_modules/
+scripts/support/contenu_support.json
+# cache local de Power BI Desktop
+powerbi/**/.pbi/cache.abf
+powerbi/**/.pbi/localSettings.json

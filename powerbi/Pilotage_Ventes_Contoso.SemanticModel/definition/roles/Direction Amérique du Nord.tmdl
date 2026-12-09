@@ -1,0 +1,4 @@
+role 'Direction Amérique du Nord'
+	modelPermission: read
+
+	tablePermission Clients = [continent] == "Amérique du Nord"

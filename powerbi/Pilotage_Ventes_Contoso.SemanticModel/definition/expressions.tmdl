@@ -1,0 +1,4 @@
+expression DossierDonnees = "D:\Projets\04_Career\PORTFOLIO_REPOS\sales-performance-powerbi\data\03_propre\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 7680bd6a-c347-5295-bdc1-0d5892e4e40f
+
+	annotation PBI_ResultType = Text

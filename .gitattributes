@@ -1,0 +1,4 @@
+*.ipynb linguist-language=Python
+*.pbix binary
+*.pptx binary
+*.parquet binary

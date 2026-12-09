@@ -1,0 +1,226 @@
+table Ventes
+
+	measure 'CA (USD)' = SUM(Ventes[ca_usd])
+		formatString: #,0
+		displayFolder: 1. Chiffre d'affaires
+
+	measure 'Commandes' = DISTINCTCOUNT(Ventes[commande])
+		formatString: #,0
+		displayFolder: 1. Chiffre d'affaires
+
+	measure 'Panier moyen (USD)' = DIVIDE([CA (USD)], [Commandes])
+		formatString: #,0
+		displayFolder: 1. Chiffre d'affaires
+
+	measure 'Prix moyen par unité (USD)' = DIVIDE([CA (USD)], SUM(Ventes[quantite]))
+		formatString: #,0.0
+		displayFolder: 1. Chiffre d'affaires
+
+	measure 'CA années complètes' = CALCULATE([CA (USD)], Calendrier[annee_complete] = TRUE())
+		formatString: #,0
+		displayFolder: 1. Chiffre d'affaires
+
+	measure 'Prix moyen par unité, années complètes' = CALCULATE([Prix moyen par unité (USD)], Calendrier[annee_complete] = TRUE())
+		formatString: #,0.0
+		displayFolder: 1. Chiffre d'affaires
+
+	measure 'CA année précédente' = CALCULATE([CA (USD)], SAMEPERIODLASTYEAR(Calendrier[date]))
+		formatString: #,0
+		displayFolder: 2. Temps
+
+	measure 'Évolution du CA' = VAR a = MAX(Calendrier[annee]) RETURN IF(a <= 2017, BLANK(), DIVIDE([CA (USD)] - [CA année précédente], [CA année précédente]))
+		formatString: 0.0%
+		displayFolder: 2. Temps
+
+	measure 'CA cumul annuel' = TOTALYTD([CA (USD)], Calendrier[date])
+		formatString: #,0
+		displayFolder: 2. Temps
+
+	measure 'CA 2023' = CALCULATE([CA (USD)], Calendrier[annee] = 2023)
+		formatString: #,0
+		displayFolder: 2. Temps
+
+	measure 'CA 2024' = CALCULATE([CA (USD)], Calendrier[annee] = 2024)
+		formatString: #,0
+		displayFolder: 2. Temps
+
+	measure 'CA 2025' = CALCULATE([CA (USD)], Calendrier[annee] = 2025)
+		formatString: #,0
+		displayFolder: 2. Temps
+
+	measure 'Évolution 2025 sur 2024' = DIVIDE([CA 2025] - [CA 2024], [CA 2024])
+		formatString: 0.0%
+		displayFolder: 2. Temps
+
+	measure 'Écart 2025 sur 2023' = [CA 2025] - [CA 2023]
+		formatString: #,0
+		displayFolder: 2. Temps
+
+	measure 'Panier moyen 2025' = CALCULATE([Panier moyen (USD)], Calendrier[annee] = 2025)
+		formatString: #,0
+		displayFolder: 2. Temps
+
+	measure 'Marge (USD)' = SUM(Ventes[ca_usd]) - SUM(Ventes[cout_usd])
+		formatString: #,0
+		displayFolder: 3. Marge et remises
+
+	measure 'Taux de marge' = DIVIDE([Marge (USD)], [CA (USD)])
+		formatString: 0.0%
+		displayFolder: 3. Marge et remises
+
+	measure 'Taux de marge 2025' = CALCULATE([Taux de marge], Calendrier[annee] = 2025)
+		formatString: 0.0%
+		displayFolder: 3. Marge et remises
+
+	measure 'Marge 2025 (USD)' = CALCULATE([Marge (USD)], Calendrier[annee] = 2025)
+		formatString: #,0
+		displayFolder: 3. Marge et remises
+
+	measure 'Part de la marge 2025' = DIVIDE([Marge 2025 (USD)], CALCULATE([Marge 2025 (USD)], ALL(Produits)))
+		formatString: 0.0%
+		displayFolder: 3. Marge et remises
+
+	measure 'Nombre de produits' = COUNTROWS(Produits)
+		formatString: #,0
+		displayFolder: 3. Marge et remises
+
+	measure 'Remises (USD)' = SUM(Ventes[ca_catalogue_usd]) - SUM(Ventes[ca_usd])
+		formatString: #,0
+		displayFolder: 3. Marge et remises
+
+	measure 'Taux de remise' = DIVIDE([Remises (USD)], SUM(Ventes[ca_catalogue_usd]))
+		formatString: 0.0%
+		displayFolder: 3. Marge et remises
+
+	measure 'Délai moyen en ligne (jours)' = CALCULATE(AVERAGE(Ventes[delai_livraison_j]), Ventes[canal] = "En ligne")
+		formatString: 0.0
+		displayFolder: 4. Livraison
+
+	measure 'Délai en ligne, années complètes' = CALCULATE([Délai moyen en ligne (jours)], Calendrier[annee_complete] = TRUE())
+		formatString: 0.0
+		displayFolder: 4. Livraison
+
+	measure 'Délai en ligne 2025' = CALCULATE([Délai moyen en ligne (jours)], Calendrier[annee] = 2025)
+		formatString: 0.0
+		displayFolder: 4. Livraison
+
+	measure 'Devise affichée' = SELECTEDVALUE(Devises[devise], "USD")
+		displayFolder: 5. Devises
+
+	measure 'CA (devise choisie)' = VAR dev = [Devise affichée] RETURN SUMX(VALUES(Ventes[date_commande]), CALCULATE(SUM(Ventes[ca_usd])) * LOOKUPVALUE(Change[taux_usd_vers_devise], Change[date], Ventes[date_commande], Change[devise], dev))
+		formatString: #,0
+		displayFolder: 5. Devises
+
+	measure 'CA (devise choisie), années complètes' = CALCULATE([CA (devise choisie)], Calendrier[annee_complete] = TRUE())
+		formatString: #,0
+		displayFolder: 5. Devises
+
+	measure 'CA 2025 (devise choisie)' = CALCULATE([CA (devise choisie)], Calendrier[annee] = 2025)
+		formatString: #,0
+		displayFolder: 5. Devises
+
+	measure 'Titre CA devise' = "Chiffre d'affaires 2025 en " & [Devise affichée]
+		displayFolder: 5. Devises
+
+	column commande
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: commande
+
+	column ligne
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: ligne
+		isHidden
+
+	column date_commande
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: date_commande
+
+	column date_livraison
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: date_livraison
+
+	column client
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: client
+		isHidden
+
+	column magasin
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: magasin
+		isHidden
+
+	column produit
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: produit
+		isHidden
+
+	column canal
+		dataType: string
+		summarizeBy: none
+		sourceColumn: canal
+
+	column quantite
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: quantite
+
+	column devise
+		dataType: string
+		summarizeBy: none
+		sourceColumn: devise
+
+	column taux_change
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: taux_change
+		isHidden
+
+	column ca_catalogue_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: ca_catalogue_usd
+
+	column ca_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: ca_usd
+
+	column cout_usd
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: cout_usd
+
+	column delai_livraison_j
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: delai_livraison_j
+
+	partition Ventes = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DossierDonnees & "ventes.parquet")),
+				    Types = Table.TransformColumnTypes(Source, {{"commande", Int64.Type}, {"ligne", Int64.Type}, {"date_commande", type date}, {"date_livraison", type date}, {"client", Int64.Type}, {"magasin", Int64.Type}, {"produit", Int64.Type}, {"canal", type text}, {"quantite", Int64.Type}, {"devise", type text}, {"taux_change", type number}, {"ca_catalogue_usd", type number}, {"ca_usd", type number}, {"cout_usd", type number}, {"delai_livraison_j", Int64.Type}})
+				in
+				    Types
+

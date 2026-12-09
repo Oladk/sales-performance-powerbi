@@ -1,0 +1,16 @@
+relationship 26539bcc-ccb0-58ef-b633-0f8c1854940f
+	fromColumn: Ventes.client
+	toColumn: Clients.client
+
+relationship 250ae4ac-2827-53de-b40f-434e6e941385
+	fromColumn: Ventes.produit
+	toColumn: Produits.produit
+
+relationship 5f7c444a-f167-536c-8a93-d625c95991b4
+	fromColumn: Ventes.magasin
+	toColumn: Magasins.magasin
+
+relationship 45ec33af-0f56-5c07-96b3-63a4fb6f18fe
+	fromColumn: Ventes.date_commande
+	toColumn: Calendrier.date
+

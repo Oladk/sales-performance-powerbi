@@ -1,0 +1,30 @@
+table Change
+
+	isHidden
+
+	column date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: date
+
+	column devise
+		dataType: string
+		summarizeBy: none
+		sourceColumn: devise
+
+	column taux_usd_vers_devise
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: taux_usd_vers_devise
+
+	partition Change = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DossierDonnees & "change.parquet")),
+				    Types = Table.TransformColumnTypes(Source, {{"date", type date}, {"devise", type text}, {"taux_usd_vers_devise", type number}})
+				in
+				    Types
+

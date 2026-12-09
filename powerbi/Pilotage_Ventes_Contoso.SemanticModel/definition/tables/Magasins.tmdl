@@ -1,0 +1,50 @@
+table Magasins
+
+	column magasin
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: magasin
+
+	column nom
+		dataType: string
+		summarizeBy: none
+		sourceColumn: nom
+
+	column pays
+		dataType: string
+		summarizeBy: none
+		sourceColumn: pays
+
+	column statut
+		dataType: string
+		summarizeBy: none
+		sourceColumn: statut
+
+	column date_ouverture
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: date_ouverture
+
+	column date_fermeture
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		summarizeBy: none
+		sourceColumn: date_fermeture
+
+	column surface_m2
+		dataType: double
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: surface_m2
+
+	partition Magasins = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DossierDonnees & "magasins.parquet")),
+				    Types = Table.TransformColumnTypes(Source, {{"magasin", Int64.Type}, {"nom", type text}, {"pays", type text}, {"statut", type text}, {"date_ouverture", type date}, {"date_fermeture", type date}, {"surface_m2", type number}})
+				in
+				    Types
+

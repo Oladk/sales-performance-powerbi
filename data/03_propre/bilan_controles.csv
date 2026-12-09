@@ -1,0 +1,19 @@
+controle,lignes_en_defaut,attendu
+"Doublons sur (commande, ligne)",0,0
+Clients inconnus,0,0
+Produits inconnus,0,0
+Magasins inconnus,0,0
+Quantités nulles ou négatives,0,0
+Prix net supérieur au prix catalogue,0,0
+Coût supérieur au prix net (vente à perte),0,0
+Livraison avant la commande,0,0
+Ventes sans en-tête de commande,0,0
+"En-tête différent (date, client, magasin, devise)",0,0
+"Ligne différente (produit, quantité, prix)",0,0
+Taux de change différent de la table des taux,0,0
+Ventes après la fermeture du magasin,0,0
+Magasin avec date de fermeture mais sans statut,1,"0 (1 trouvé, corrigé)"
+Catégories sans traduction,0,0
+Clients sans pays après nettoyage,0,0
+Dates de vente absentes du calendrier,0,0
+Écart de CA entre brut et propre (USD),0,0

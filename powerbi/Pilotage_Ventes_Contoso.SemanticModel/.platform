@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Pilotage_Ventes_Contoso"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "33e4bb36-4d26-532b-a18f-326550159daf"
+  }
+}
