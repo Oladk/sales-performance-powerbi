@@ -5,6 +5,7 @@
 La direction commerciale d'un distributeur d'électronique (magasins en Amérique du Nord, en Europe et en Australie, et boutique en ligne) veut un tableau de bord commun, des indicateurs définis une fois pour toutes et une prise en main rapide pour ses directions régionales. Le projet couvre toute la chaîne : collecte, contrôles en Python, modèle et requêtes en SQL, tableau de bord Power BI, documentation et formation.
 
 **Livrables :**
+- [note d'une page](livrables/Note_ventes_Contoso.pdf), la version courte pour un décideur ; script : `scripts/07_note_une_page.py` ;
 - [tableau de bord Power BI](powerbi/Pilotage_Ventes_Contoso.pbix) (4 pages, s'ouvre avec ses données) ;
 - [support de formation PowerPoint](livrables/Formation_tableau_de_bord_ventes.pptx), aussi en [version PDF](livrables/Formation_tableau_de_bord_ventes.pdf) ;
 - [recueil des besoins](docs/recueil_des_besoins.md) (exercice), [dictionnaire des indicateurs](docs/dictionnaire_kpi.md), [guide utilisateur](docs/guide_utilisateur.md) ;
