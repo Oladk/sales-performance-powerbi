@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Source : Contoso Data Generator V2 (SQLBI, licence MIT), données générées. Montants en dollars américains. Étude personnelle, mission fictive.",
+                    "value": "Source : Contoso Data Generator V2 (SQLBI, licence MIT), données générées. Montants dans la devise choisie. Étude personnelle, mission fictive.",
                     "textStyle": {
                       "fontSize": "9pt",
                       "fontWeight": "normal",

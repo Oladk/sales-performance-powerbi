@@ -23,11 +23,11 @@ La direction commerciale d'un distributeur d'électronique (magasins en Amériqu
 | La baisse est d'abord américaine, sur le site comme en magasin | Les États-Unis font 79 % de la baisse : le site y perd 6,0 millions (-47 %) et les magasins 5,4 millions (-50 %) ; clients américains : 8 654 puis 5 843 ; en 2025, l'Europe (+5,8 %) et l'Australie (+6,6 %) repartent à la hausse |
 | Un quart des produits fait 80 % de la marge | 637 produits en classe A ; 1 180 produits (48 %) ne font que 5 % de la marge |
 
-**En une phrase.** Ce distributeur fictif perd un tiers de ses ventes entre 2023 et 2025 : aux États-Unis parce que les clients sont moins nombreux, ailleurs parce que les prix et les produits achetés sont moins chers.
+**En une phrase.** Ce distributeur fictif perd un tiers de ses ventes entre 2023 et 2025 : aux États-Unis et au Royaume-Uni parce que les clients sont moins nombreux ; ailleurs, on vend à peu près autant ou plus d'articles, mais moins chers.
 
 Chaque chiffre sort d'une requête du dossier `sql/` ; les résultats sont dans `data/04_resultats/`.
 
-**In brief (English).** Contoso is fictional and its data are computer generated. Sales fell by a third from 2023 to 2025: fewer customers in the United States, online and in stores; lower prices and cheaper products elsewhere. The July 2023 price change is a setting of the data generator, not a business decision.
+**In brief (English).** Contoso is fictional and its data are computer generated. Sales fell by a third from 2023 to 2025: fewer customers in the United States and the United Kingdom; elsewhere, about as many items or more, but at lower prices. The July 2023 price change is a setting of the data generator, not a business decision.
 
 ## Les étapes du projet
 

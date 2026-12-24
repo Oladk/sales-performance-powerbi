@@ -399,7 +399,7 @@ texte(p3, "t3source0000000005", 16, 680, 1248, 30, [SOURCE], "9pt", False, GRIS_
 
 # ---------------------------------------------------------------- page 4 : devises et livraison
 p4 = page("p4devises000000001", "Devises et livraison")
-texte(p4, "t4titre000000000001", 16, 12, 1248, 70, ["Ventes dans votre devise ; livraison en ligne autour de 3 jours depuis 2023"])
+texte(p4, "t4titre000000000001", 16, 12, 1248, 70, ["Ventes dans votre devise et délai de livraison en ligne"])
 visuel(p4, "s4devise0000000002", 16, 92, 300, 240, "slicer",
        {"queryState": {"Values": {"projections": [{**champ("Devises", "libelle"), "active": True}]}}},
        {"data": [{"properties": {"mode": lit("'Basic'")}}], "selection": [{"properties": {"singleSelect": lit("true")}}],
@@ -420,7 +420,7 @@ visuel(p4, "g4delai0000000005", 332, 408, 932, 260, "lineChart",
        {**SANS_GRILLE, "dataPoint": [{"properties": {"fill": couleur(BLEU)}, "selector": {"metadata": "Ventes.Délai en ligne, années complètes"}}],
         "labels": [{"properties": {"show": lit("true")}}]},
        titre("Délai moyen de livraison des commandes en ligne (jours)", "En magasin, le client repart avec le produit"))
-texte(p4, "t4source0000000006", 16, 680, 1248, 30, [SOURCE], "9pt", False, GRIS_TEXTE)
+texte(p4, "t4source0000000006", 16, 680, 1248, 30, [SOURCE.replace("Montants en dollars américains", "Montants dans la devise choisie")], "9pt", False, GRIS_TEXTE)
 
 (DEF / "pages" / "pages.json").write_text(json.dumps({
     "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",

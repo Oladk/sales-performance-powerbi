@@ -17,7 +17,7 @@ Ce guide s'adresse aux personnes qui lisent le tableau de bord, pas à celles qu
 | Produits (ABC) | Quels produits font la marge, et lesquels revoir ? |
 | Devises et livraison | Combien vend-on dans ma devise ? Les commandes en ligne arrivent-elles vite ? |
 
-Les titres sont neutres, car chaque direction voit ses propres chiffres. Une ligne de source est en bas de chaque page.
+Les titres ne donnent pas de chiffre, car chaque direction voit les siens. Une ligne de source est en bas de chaque page.
 
 ## Filtrer d'un clic
 

@@ -52,10 +52,10 @@ Classe ABC =
 VAR t = GROUPBY(
     SELECTCOLUMNS(FILTER(Ventes, YEAR(Ventes[date_commande]) = 2025), "p", Ventes[produit], "v", Ventes[ca_usd] - Ventes[cout_usd]),
     [p], "mp", SUMX(CURRENTGROUP(), [v]))
-VAR id = Produits[produit]
-VAR x = MAXX(FILTER(t, [p] = id), [mp])
-VAR part = DIVIDE(SUMX(FILTER(t, [mp] > x || ([mp] = x && [p] <= id)), [mp]), SUMX(t, [mp]))
-RETURN IF(ISBLANK(x), "Sans vente en 2025", IF(part <= 0.8, "A", IF(part <= 0.95, "B", "C")))
+VAR code_produit = Produits[produit]
+VAR x = MAXX(FILTER(t, [p] = code_produit), [mp])
+VAR part_cumulee = DIVIDE(SUMX(FILTER(t, [mp] > x || ([mp] = x && [p] <= code_produit)), [mp]), SUMX(t, [mp]))
+RETURN IF(ISBLANK(x), "Sans vente en 2025", IF(part_cumulee <= 0.8, "A", IF(part_cumulee <= 0.95, "B", "C")))
 ```
 
 ## 4. Livraison

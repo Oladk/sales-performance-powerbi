@@ -151,7 +151,7 @@ SELECT continent,
        ROUND(SUM(ca_usd) FILTER (annee = 2025) / SUM(ca_usd) FILTER (annee = 2024) - 1, 3) AS evolution
 FROM ventes_detail
 GROUP BY continent
-ORDER BY evolution, magasin;
+ORDER BY evolution;
 
 -- nom: q2j_volume_prix_mix
 -- L'écart de 2023 à 2025 en trois effets, pour l'ensemble, les États-Unis et les autres pays.

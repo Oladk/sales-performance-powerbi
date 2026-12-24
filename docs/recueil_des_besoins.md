@@ -21,7 +21,7 @@ Un distributeur d'électronique (Contoso, entreprise fictive) vend en magasin en
 | # | Besoin | Réponse dans le livrable |
 |---|---|---|
 | B1 | « Le chiffre d'affaires et la marge progressent-ils ? » | Page 1 du tableau de bord ; requête `q1_ca_par_annee` |
-| B2 | « D'où vient l'écart : pays, magasins, produits ? » | Page 2 ; requêtes `q2a` à `q2i` (volume et panier, canal, pays, catégorie, magasins, prix et mix, clients, continents) |
+| B2 | « D'où vient l'écart : pays, magasins, produits ? » | Page 2 ; requêtes `q2a` à `q2l` (volume, prix et choix de produits, canal, pays, catégorie, magasins, prix et mix, clients, continents) |
 | B3 | « Quels produits font la marge ? » | Page 3, classement ABC ; requête `q3_abc` |
 | B4 | « Combien nous coûtent les remises ? » | Mesure « Taux de remise » ; requête `q4_remises` |
 | B5 | « Les délais de livraison se dégradent-ils ? » | Page 4 ; requête `q5_delais_en_ligne` |
