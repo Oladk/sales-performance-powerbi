@@ -1,217 +1,293 @@
 table Ventes
+	lineageTag: ead6a13a-5abd-4497-9434-808c2b53c496
 
 	measure 'CA (USD)' = SUM(Ventes[ca_usd])
 		formatString: #,0
 		displayFolder: 1. Chiffre d'affaires
+		lineageTag: 0d73a6c4-aea1-4365-9988-9e2819dab40d
 
-	measure 'Commandes' = DISTINCTCOUNT(Ventes[commande])
+	measure Commandes = DISTINCTCOUNT(Ventes[commande])
 		formatString: #,0
 		displayFolder: 1. Chiffre d'affaires
+		lineageTag: 474f612b-5641-447a-84ab-f694187fed9c
+
+	measure 'Clients actifs' = DISTINCTCOUNT(Ventes[client])
+		formatString: #,0
+		displayFolder: 1. Chiffre d'affaires
+		lineageTag: 94e0ea64-8780-4b68-a3da-f80357b6e468
+
+	measure 'Clients actifs depuis 2023' = CALCULATE([Clients actifs], KEEPFILTERS(Calendrier[annee] >= 2023))
+		formatString: #,0
+		displayFolder: 1. Chiffre d'affaires
+		lineageTag: 0a628c48-6a06-4360-af81-311855f57b42
 
 	measure 'Panier moyen (USD)' = DIVIDE([CA (USD)], [Commandes])
 		formatString: #,0
 		displayFolder: 1. Chiffre d'affaires
+		lineageTag: e0151e39-44c0-454b-b651-0c895bed8258
 
 	measure 'Prix moyen par unité (USD)' = DIVIDE([CA (USD)], SUM(Ventes[quantite]))
 		formatString: #,0.0
 		displayFolder: 1. Chiffre d'affaires
+		lineageTag: 23bc6172-f674-4938-84df-3a443036d0ba
 
 	measure 'CA années complètes' = CALCULATE([CA (USD)], Calendrier[annee_complete] = TRUE())
 		formatString: #,0
 		displayFolder: 1. Chiffre d'affaires
+		lineageTag: 47da4f31-0f2b-4dfe-828d-0856350e980c
 
 	measure 'Prix moyen par unité, années complètes' = CALCULATE([Prix moyen par unité (USD)], Calendrier[annee_complete] = TRUE())
 		formatString: #,0.0
 		displayFolder: 1. Chiffre d'affaires
+		lineageTag: 265eed82-bfde-4204-b1d3-e8ba2c813b99
 
 	measure 'CA année précédente' = CALCULATE([CA (USD)], SAMEPERIODLASTYEAR(Calendrier[date]))
 		formatString: #,0
 		displayFolder: 2. Temps
+		lineageTag: a5a1a833-779d-4d0c-b09c-c8ab03220f25
 
 	measure 'Évolution du CA' = VAR a = MAX(Calendrier[annee]) RETURN IF(a <= 2017, BLANK(), DIVIDE([CA (USD)] - [CA année précédente], [CA année précédente]))
 		formatString: 0.0%
 		displayFolder: 2. Temps
+		lineageTag: 4e758e41-2a97-4b2a-9318-7a1b2437102c
 
 	measure 'CA cumul annuel' = TOTALYTD([CA (USD)], Calendrier[date])
 		formatString: #,0
 		displayFolder: 2. Temps
+		lineageTag: b40cc010-6020-469b-a2da-f2ab01ad12b8
 
-	measure 'CA 2023' = CALCULATE([CA (USD)], Calendrier[annee] = 2023)
+	measure 'CA 2023' = CALCULATE([CA (USD)], REMOVEFILTERS(Calendrier), Calendrier[annee] = 2023)
 		formatString: #,0
 		displayFolder: 2. Temps
+		lineageTag: e77e8c7d-f6ea-46c6-ac4f-8a8c551af611
 
-	measure 'CA 2024' = CALCULATE([CA (USD)], Calendrier[annee] = 2024)
+	measure 'CA 2024' = CALCULATE([CA (USD)], REMOVEFILTERS(Calendrier), Calendrier[annee] = 2024)
 		formatString: #,0
 		displayFolder: 2. Temps
+		lineageTag: c8547c5c-db41-405d-87b7-b5565ee594d0
 
-	measure 'CA 2025' = CALCULATE([CA (USD)], Calendrier[annee] = 2025)
+	measure 'CA 2025' = CALCULATE([CA (USD)], REMOVEFILTERS(Calendrier), Calendrier[annee] = 2025)
 		formatString: #,0
 		displayFolder: 2. Temps
+		lineageTag: c1a024e2-47b2-47b7-ad6a-2296d17a25f3
 
 	measure 'Évolution 2025 sur 2024' = DIVIDE([CA 2025] - [CA 2024], [CA 2024])
 		formatString: 0.0%
 		displayFolder: 2. Temps
+		lineageTag: 9f34162b-edf5-4814-9f49-bbd03fcf507b
 
 	measure 'Écart 2025 sur 2023' = [CA 2025] - [CA 2023]
 		formatString: #,0
 		displayFolder: 2. Temps
+		lineageTag: 5ca6612b-473c-4877-9788-c6d043155b59
 
-	measure 'Panier moyen 2025' = CALCULATE([Panier moyen (USD)], Calendrier[annee] = 2025)
+	measure 'Effet volume' = VAR q0 = CALCULATE(SUM(Ventes[quantite]), REMOVEFILTERS(Calendrier), Calendrier[annee] = 2023) VAR q1 = CALCULATE(SUM(Ventes[quantite]), REMOVEFILTERS(Calendrier), Calendrier[annee] = 2025) RETURN DIVIDE((q1 - q0) * [CA 2023], q0)
 		formatString: #,0
 		displayFolder: 2. Temps
+		lineageTag: fba21a26-7d83-4539-9695-3150f11571cc
+
+	measure 'Effet prix' = SUMX(VALUES(Produits[produit]), VAR q0 = CALCULATE(SUM(Ventes[quantite]), REMOVEFILTERS(Calendrier), Calendrier[annee] = 2023) VAR q1 = CALCULATE(SUM(Ventes[quantite]), REMOVEFILTERS(Calendrier), Calendrier[annee] = 2025) RETURN IF(q0 > 0 && q1 > 0, [CA 2025] - q1 * DIVIDE([CA 2023], q0)))
+		formatString: #,0
+		displayFolder: 2. Temps
+		lineageTag: bbfb3000-9a52-4af1-8458-f49777513539
+
+	measure 'Effet choix de produits' = [Écart 2025 sur 2023] - [Effet volume] - [Effet prix]
+		formatString: #,0
+		displayFolder: 2. Temps
+		lineageTag: a63973c2-3366-4f85-b986-f708b391cc69
+
+	measure 'Panier moyen 2025' = CALCULATE([Panier moyen (USD)], REMOVEFILTERS(Calendrier), Calendrier[annee] = 2025)
+		formatString: #,0
+		displayFolder: 2. Temps
+		lineageTag: ded93a10-a599-4c8c-a0b9-ae564c182a6c
 
 	measure 'Marge (USD)' = SUM(Ventes[ca_usd]) - SUM(Ventes[cout_usd])
 		formatString: #,0
 		displayFolder: 3. Marge et remises
+		lineageTag: 02baabff-bc24-4744-bb43-233f068a29a9
 
 	measure 'Taux de marge' = DIVIDE([Marge (USD)], [CA (USD)])
 		formatString: 0.0%
 		displayFolder: 3. Marge et remises
+		lineageTag: 27f62841-a305-4ade-b9f5-6f05413aa839
 
-	measure 'Taux de marge 2025' = CALCULATE([Taux de marge], Calendrier[annee] = 2025)
+	measure 'Taux de marge 2025' = CALCULATE([Taux de marge], REMOVEFILTERS(Calendrier), Calendrier[annee] = 2025)
 		formatString: 0.0%
 		displayFolder: 3. Marge et remises
+		lineageTag: d5db4a5a-5158-49f7-9eeb-7902a4a99099
 
-	measure 'Marge 2025 (USD)' = CALCULATE([Marge (USD)], Calendrier[annee] = 2025)
+	measure 'Marge 2025 (USD)' = CALCULATE([Marge (USD)], REMOVEFILTERS(Calendrier), Calendrier[annee] = 2025)
 		formatString: #,0
 		displayFolder: 3. Marge et remises
+		lineageTag: 83da1250-449a-43f8-ac2f-e3b2f1a1f2cf
 
 	measure 'Part de la marge 2025' = DIVIDE([Marge 2025 (USD)], CALCULATE([Marge 2025 (USD)], ALL(Produits)))
 		formatString: 0.0%
 		displayFolder: 3. Marge et remises
+		lineageTag: 579bae4f-a6d7-4601-99f0-f1a712d09d9d
 
 	measure 'Nombre de produits' = COUNTROWS(Produits)
 		formatString: #,0
 		displayFolder: 3. Marge et remises
+		lineageTag: d64996c7-457a-4b96-a044-d269f7283d5d
 
 	measure 'Remises (USD)' = SUM(Ventes[ca_catalogue_usd]) - SUM(Ventes[ca_usd])
 		formatString: #,0
 		displayFolder: 3. Marge et remises
+		lineageTag: 876bf285-8e77-47b4-8f56-35d534ef99fc
 
 	measure 'Taux de remise' = DIVIDE([Remises (USD)], SUM(Ventes[ca_catalogue_usd]))
 		formatString: 0.0%
 		displayFolder: 3. Marge et remises
+		lineageTag: d985d4b6-f4d1-407f-b557-62f9cddc6b5a
 
 	measure 'Délai moyen en ligne (jours)' = CALCULATE(AVERAGE(Ventes[delai_livraison_j]), Ventes[canal] = "En ligne")
 		formatString: 0.0
 		displayFolder: 4. Livraison
+		lineageTag: 8c7ec1bf-7b9a-4775-a723-54368ab6ee30
 
 	measure 'Délai en ligne, années complètes' = CALCULATE([Délai moyen en ligne (jours)], Calendrier[annee_complete] = TRUE())
 		formatString: 0.0
 		displayFolder: 4. Livraison
+		lineageTag: ce1e3373-8a40-4857-bdae-a7adb8c7b430
 
-	measure 'Délai en ligne 2025' = CALCULATE([Délai moyen en ligne (jours)], Calendrier[annee] = 2025)
+	measure 'Délai en ligne 2025' = CALCULATE([Délai moyen en ligne (jours)], REMOVEFILTERS(Calendrier), Calendrier[annee] = 2025)
 		formatString: 0.0
 		displayFolder: 4. Livraison
+		lineageTag: 5496aa0b-9db6-418a-9860-a06dd803f0f6
 
 	measure 'Devise affichée' = SELECTEDVALUE(Devises[devise], "USD")
 		displayFolder: 5. Devises
+		lineageTag: 5f3dc7eb-90b1-4d1f-8af4-51caf01eb4b2
 
 	measure 'CA (devise choisie)' = VAR dev = [Devise affichée] RETURN SUMX(VALUES(Ventes[date_commande]), CALCULATE(SUM(Ventes[ca_usd])) * LOOKUPVALUE(Change[taux_usd_vers_devise], Change[date], Ventes[date_commande], Change[devise], dev))
 		formatString: #,0
 		displayFolder: 5. Devises
+		lineageTag: 82ab6738-27f4-498e-9647-694f7926caa8
 
 	measure 'CA (devise choisie), années complètes' = CALCULATE([CA (devise choisie)], Calendrier[annee_complete] = TRUE())
 		formatString: #,0
 		displayFolder: 5. Devises
+		lineageTag: 4949204f-ec8e-444d-9365-9328d4d882d8
 
-	measure 'CA 2025 (devise choisie)' = CALCULATE([CA (devise choisie)], Calendrier[annee] = 2025)
+	measure 'CA 2025 (devise choisie)' = CALCULATE([CA (devise choisie)], REMOVEFILTERS(Calendrier), Calendrier[annee] = 2025)
 		formatString: #,0
 		displayFolder: 5. Devises
+		lineageTag: 43a01c8f-a964-48a2-a2f0-7646720d587a
 
 	measure 'Titre CA devise' = "Chiffre d'affaires 2025 en " & [Devise affichée]
 		displayFolder: 5. Devises
+		lineageTag: 10a4b567-5c8c-4349-8a77-662ab2d8ee76
 
 	column commande
 		dataType: int64
 		formatString: 0
+		lineageTag: fecaba2d-7d79-4512-bdd3-5095f170c3ab
 		summarizeBy: none
 		sourceColumn: commande
 
 	column ligne
 		dataType: int64
+		isHidden
 		formatString: 0
+		lineageTag: 7784580e-b66e-4d67-b042-b6e9dddf88d4
 		summarizeBy: none
 		sourceColumn: ligne
-		isHidden
 
 	column date_commande
 		dataType: dateTime
-		formatString: dd/mm/yyyy
+		formatString: Long Date
+		lineageTag: 4795fc1f-a419-412b-b632-8b4b24dd50b4
 		summarizeBy: none
 		sourceColumn: date_commande
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column date_livraison
 		dataType: dateTime
-		formatString: dd/mm/yyyy
+		formatString: Long Date
+		lineageTag: 0243bbbf-cfba-47c9-9ac5-ec60ad1aacde
 		summarizeBy: none
 		sourceColumn: date_livraison
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column client
 		dataType: int64
+		isHidden
 		formatString: 0
+		lineageTag: e0eeb07f-eebc-48df-94ba-3dcf7f83455c
 		summarizeBy: none
 		sourceColumn: client
-		isHidden
 
 	column magasin
 		dataType: int64
+		isHidden
 		formatString: 0
+		lineageTag: 146b4427-80f4-4c54-a499-cd740cbb5344
 		summarizeBy: none
 		sourceColumn: magasin
-		isHidden
 
 	column produit
 		dataType: int64
+		isHidden
 		formatString: 0
+		lineageTag: ad03b8b7-d996-47fe-9d3f-4e8a3efa17a9
 		summarizeBy: none
 		sourceColumn: produit
-		isHidden
 
 	column canal
 		dataType: string
+		lineageTag: 9f4ed790-cf36-47a9-844b-89e20f225b93
 		summarizeBy: none
 		sourceColumn: canal
 
 	column quantite
 		dataType: int64
 		formatString: 0
+		lineageTag: b6c181d8-87f0-4c31-a14d-ba702a6a8a25
 		summarizeBy: none
 		sourceColumn: quantite
 
 	column devise
 		dataType: string
+		lineageTag: e3e6e534-7c44-4ffa-a091-5d7eed3dc481
 		summarizeBy: none
 		sourceColumn: devise
 
 	column taux_change
 		dataType: double
+		isHidden
 		formatString: #,0.00
+		lineageTag: 98d095a1-10d9-4b14-afb0-0f341e14df94
 		summarizeBy: none
 		sourceColumn: taux_change
-		isHidden
 
 	column ca_catalogue_usd
 		dataType: double
 		formatString: #,0.00
+		lineageTag: 5190a54d-f2ed-43b2-a58c-f41603a71bca
 		summarizeBy: none
 		sourceColumn: ca_catalogue_usd
 
 	column ca_usd
 		dataType: double
 		formatString: #,0.00
+		lineageTag: feaf3e7c-fb62-4e6f-af7e-e0e89a6cbd33
 		summarizeBy: none
 		sourceColumn: ca_usd
 
 	column cout_usd
 		dataType: double
 		formatString: #,0.00
+		lineageTag: 1c04ad12-7e7e-4d24-bdd3-12863990c4cc
 		summarizeBy: none
 		sourceColumn: cout_usd
 
 	column delai_livraison_j
 		dataType: int64
 		formatString: 0
+		lineageTag: 5f031c25-dd32-47ea-aa8f-297517bfe6ca
 		summarizeBy: none
 		sourceColumn: delai_livraison_j
 

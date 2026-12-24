@@ -2,3 +2,6 @@ role 'Direction Australie'
 	modelPermission: read
 
 	tablePermission Clients = [continent] == "Australie"
+
+	annotation PBI_Id = 428251e3d6f946ffa37d65df7cc828f5
+

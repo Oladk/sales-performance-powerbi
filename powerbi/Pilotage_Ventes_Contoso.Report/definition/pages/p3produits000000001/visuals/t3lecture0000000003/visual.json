@@ -31,6 +31,18 @@
               {
                 "textRuns": [
                   {
+                    "value": "La classe est calculée sur les ventes du monde entier : elle ne change pas d'une direction à l'autre.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "fontWeight": "normal",
+                      "color": "#14213D"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
                     "value": "Cliquer sur une classe filtre la liste de droite.",
                     "textStyle": {
                       "fontSize": "11pt",

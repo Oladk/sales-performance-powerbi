@@ -17,13 +17,17 @@ La direction commerciale d'un distributeur d'électronique (magasins en Amériqu
 
 | Constat | Chiffre |
 |---|---|
-| Le chiffre d'affaires a culminé en 2023, puis reculé d'un tiers | 43,8 millions de dollars en 2023, 29,3 millions en 2025 (-33 %) ; taux de marge stable à 56 % |
-| La baisse vient pour moitié de commandes en moins, pour moitié de paniers plus petits | Commandes -18 %, panier moyen -19 % ; les commandes baissent parce que les clients actifs passent de 16 532 à 13 834 |
-| Les paniers rétrécissent parce que les clients achètent moins cher, pas moins d'articles | Prix moyen de l'unité vendue : 302,7 puis 248,0 dollars (-18 %) ; sur les mêmes produits, le prix catalogue baisse de 10 % ; le reste vient d'achats de produits moins chers |
-| La baisse est d'abord américaine | Les États-Unis font 79 % de la baisse ; leurs 21 magasins reculent tous, de 40 à 59 % ; en 2025, l'Europe (+5,8 %) et l'Australie (+6,6 %) repartent à la hausse |
+| Le chiffre d'affaires a culminé en 2023, puis reculé d'un tiers | 43,8 millions de dollars en 2023, 29,3 millions en 2025 (-33 %) ; 2023 est un sommet, 2025 reste 20 % au-dessus de 2022 |
+| Plus de la moitié de la baisse vient d'articles vendus en moins | Volume -8,1 millions, prix -3,4, choix de produits moins chers -3,1 ; les clients actifs passent de 16 532 à 13 834 |
+| Les prix ont changé d'un coup, le 3 juillet 2023 | Ordinateurs -33 %, téléphones -29 %, électroménager +11 %. C'est un réglage du programme qui fabrique les données, pas une décision d'entreprise |
+| La baisse est d'abord américaine, sur le site comme en magasin | Les États-Unis font 79 % de la baisse : le site y perd 6,0 millions (-47 %) et les magasins 5,4 millions (-50 %) ; clients américains : 8 654 puis 5 843 ; en 2025, l'Europe (+5,8 %) et l'Australie (+6,6 %) repartent à la hausse |
 | Un quart des produits fait 80 % de la marge | 637 produits en classe A ; 1 180 produits (48 %) ne font que 5 % de la marge |
 
+**En une phrase.** Ce distributeur fictif perd un tiers de ses ventes entre 2023 et 2025 : aux États-Unis parce que les clients sont moins nombreux, ailleurs parce que les prix et les produits achetés sont moins chers.
+
 Chaque chiffre sort d'une requête du dossier `sql/` ; les résultats sont dans `data/04_resultats/`.
+
+**In brief (English).** Contoso is fictional and its data are computer generated. Sales fell by a third from 2023 to 2025: fewer customers in the United States, online and in stores; lower prices and cheaper products elsewhere. The July 2023 price change is a setting of the data generator, not a business decision.
 
 ## Les étapes du projet
 
@@ -40,12 +44,12 @@ Chaque chiffre sort d'une requête du dossier `sql/` ; les résultats sont dans 
 
 | Page | Contenu |
 |---|---|
-| [Vue d'ensemble](powerbi/captures/page1_vue_ensemble.png) | Cinq indicateurs 2025, chiffre d'affaires par année et par canal, prix moyen de l'unité vendue |
-| [D'où vient la baisse](powerbi/captures/page2_origine_baisse.png) | Écart 2025 sur 2023 par pays du client et par catégorie |
+| [Vue d'ensemble](powerbi/captures/page1_vue_ensemble.png) | Cinq indicateurs 2025, chiffre d'affaires par année et par canal, prix moyen de l'unité vendue, clients actifs par mois |
+| [D'où vient la baisse](powerbi/captures/page2_origine_baisse.png) | Écart 2025 sur 2023 : volume, prix, choix de produits ; puis par pays, par catégorie et par canal |
 | [Produits (ABC)](powerbi/captures/page3_produits_abc.png) | Classement ABC sur la marge 2025 et liste des produits |
 | [Devises et livraison](powerbi/captures/page4_devises_livraison.png) | Chiffre d'affaires dans la devise choisie (taux du jour), délai de livraison en ligne |
 
-Trois rôles de sécurité filtrent les clients par continent : [vue avec le rôle Direction Europe](powerbi/captures/securite_vue_direction_europe.png).
+Trois rôles de sécurité filtrent les clients par continent (le classement ABC, lui, reste mondial) : [vue avec le rôle Direction Europe](powerbi/captures/securite_vue_direction_europe.png).
 
 ## Outils
 
@@ -70,12 +74,13 @@ cd ..
 python scripts/05_powerbi.py
 cd scripts/support && npm install && cd ../..
 python scripts/06_support_formation.py
+python scripts/07_note_une_page.py
 ```
 
 ## Limites
 
 - **Données générées.** Elles sont propres : un seul défaut trouvé sur 18 contrôles. Les contrôles montrent la méthode ; sur des données réelles, ils trouveraient davantage.
-- **Causes non observables.** Les données montrent que les prix catalogue baissent et que des clients américains partent, pas pourquoi. Ces questions sont listées dans le [recueil des besoins](docs/recueil_des_besoins.md) comme questions à poser au client.
+- **Causes non observables.** Les données montrent que des clients américains partent, pas pourquoi. Le taux de marge stable (56 %) ne dit rien non plus : le programme change les prix et les coûts ensemble. Ces questions sont listées dans le [recueil des besoins](docs/recueil_des_besoins.md) comme questions à poser au client.
 - **Année 2016 incomplète** (à partir du 18 mai) : exclue des comparaisons annuelles.
 
 ## Source et licence

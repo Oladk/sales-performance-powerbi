@@ -15,7 +15,7 @@ SORTIE = RACINE / "powerbi"
 NOM = "Pilotage_Ventes_Contoso"
 DONNEES = str(RACINE / "data" / "03_propre") + "\\"
 THEME_SOURCE = RACINE / "scripts" / "support" / "Fluent2-CY26SU11.json"
-NUIT, ORANGE, GRIS, GRIS_TEXTE, FOND = "#14213D", "#E8772E", "#C9CED6", "#4A5568", "#F2F4F7"
+NUIT, BLEU, GRIS, GRIS_TEXTE, FOND = "#14213D", "#1F4E79", "#C9CED6", "#4A5568", "#F2F4F7"
 
 # ================================================================== modèle sémantique
 for dossier in (SORTIE / f"{NOM}.SemanticModel", SORTIE / f"{NOM}.Report"):
@@ -73,6 +73,8 @@ cv = {"commande": "int", "ligne": "int", "date_commande": "date", "date_livraiso
 M = [
     ("CA (USD)", "SUM(Ventes[ca_usd])", ARGENT, "1. Chiffre d'affaires"),
     ("Commandes", "DISTINCTCOUNT(Ventes[commande])", "#,0", "1. Chiffre d'affaires"),
+    ("Clients actifs", "DISTINCTCOUNT(Ventes[client])", "#,0", "1. Chiffre d'affaires"),
+    ("Clients actifs depuis 2023", "CALCULATE([Clients actifs], KEEPFILTERS(Calendrier[annee] >= 2023))", "#,0", "1. Chiffre d'affaires"),
     ("Panier moyen (USD)", "DIVIDE([CA (USD)], [Commandes])", ARGENT, "1. Chiffre d'affaires"),
     ("Prix moyen par unité (USD)", "DIVIDE([CA (USD)], SUM(Ventes[quantite]))", "#,0.0", "1. Chiffre d'affaires"),
     ("CA années complètes", "CALCULATE([CA (USD)], Calendrier[annee_complete] = TRUE())", ARGENT, "1. Chiffre d'affaires"),
@@ -80,29 +82,38 @@ M = [
     ("CA année précédente", "CALCULATE([CA (USD)], SAMEPERIODLASTYEAR(Calendrier[date]))", ARGENT, "2. Temps"),
     ("Évolution du CA", "VAR a = MAX(Calendrier[annee]) RETURN IF(a <= 2017, BLANK(), DIVIDE([CA (USD)] - [CA année précédente], [CA année précédente]))", POURCENT, "2. Temps"),
     ("CA cumul annuel", "TOTALYTD([CA (USD)], Calendrier[date])", ARGENT, "2. Temps"),
-    ("CA 2023", "CALCULATE([CA (USD)], Calendrier[annee] = 2023)", ARGENT, "2. Temps"),
-    ("CA 2024", "CALCULATE([CA (USD)], Calendrier[annee] = 2024)", ARGENT, "2. Temps"),
-    ("CA 2025", "CALCULATE([CA (USD)], Calendrier[annee] = 2025)", ARGENT, "2. Temps"),
+    ("CA 2023", "CALCULATE([CA (USD)], REMOVEFILTERS(Calendrier), Calendrier[annee] = 2023)", ARGENT, "2. Temps"),
+    ("CA 2024", "CALCULATE([CA (USD)], REMOVEFILTERS(Calendrier), Calendrier[annee] = 2024)", ARGENT, "2. Temps"),
+    ("CA 2025", "CALCULATE([CA (USD)], REMOVEFILTERS(Calendrier), Calendrier[annee] = 2025)", ARGENT, "2. Temps"),
     ("Évolution 2025 sur 2024", "DIVIDE([CA 2025] - [CA 2024], [CA 2024])", POURCENT, "2. Temps"),
     ("Écart 2025 sur 2023", "[CA 2025] - [CA 2023]", ARGENT, "2. Temps"),
-    ("Panier moyen 2025", "CALCULATE([Panier moyen (USD)], Calendrier[annee] = 2025)", ARGENT, "2. Temps"),
+    # L'écart 2023-2025 en trois effets (même calcul que q2j_volume_prix_mix)
+    ("Effet volume", "VAR q0 = CALCULATE(SUM(Ventes[quantite]), REMOVEFILTERS(Calendrier), Calendrier[annee] = 2023) "
+                     "VAR q1 = CALCULATE(SUM(Ventes[quantite]), REMOVEFILTERS(Calendrier), Calendrier[annee] = 2025) "
+                     "RETURN DIVIDE((q1 - q0) * [CA 2023], q0)", ARGENT, "2. Temps"),
+    ("Effet prix", "SUMX(VALUES(Produits[produit]), "
+                   "VAR q0 = CALCULATE(SUM(Ventes[quantite]), REMOVEFILTERS(Calendrier), Calendrier[annee] = 2023) "
+                   "VAR q1 = CALCULATE(SUM(Ventes[quantite]), REMOVEFILTERS(Calendrier), Calendrier[annee] = 2025) "
+                   "RETURN IF(q0 > 0 && q1 > 0, [CA 2025] - q1 * DIVIDE([CA 2023], q0)))", ARGENT, "2. Temps"),
+    ("Effet choix de produits", "[Écart 2025 sur 2023] - [Effet volume] - [Effet prix]", ARGENT, "2. Temps"),
+    ("Panier moyen 2025", "CALCULATE([Panier moyen (USD)], REMOVEFILTERS(Calendrier), Calendrier[annee] = 2025)", ARGENT, "2. Temps"),
     ("Marge (USD)", "SUM(Ventes[ca_usd]) - SUM(Ventes[cout_usd])", ARGENT, "3. Marge et remises"),
     ("Taux de marge", "DIVIDE([Marge (USD)], [CA (USD)])", POURCENT, "3. Marge et remises"),
-    ("Taux de marge 2025", "CALCULATE([Taux de marge], Calendrier[annee] = 2025)", POURCENT, "3. Marge et remises"),
-    ("Marge 2025 (USD)", "CALCULATE([Marge (USD)], Calendrier[annee] = 2025)", ARGENT, "3. Marge et remises"),
+    ("Taux de marge 2025", "CALCULATE([Taux de marge], REMOVEFILTERS(Calendrier), Calendrier[annee] = 2025)", POURCENT, "3. Marge et remises"),
+    ("Marge 2025 (USD)", "CALCULATE([Marge (USD)], REMOVEFILTERS(Calendrier), Calendrier[annee] = 2025)", ARGENT, "3. Marge et remises"),
     ("Part de la marge 2025", "DIVIDE([Marge 2025 (USD)], CALCULATE([Marge 2025 (USD)], ALL(Produits)))", POURCENT, "3. Marge et remises"),
     ("Nombre de produits", "COUNTROWS(Produits)", "#,0", "3. Marge et remises"),
     ("Remises (USD)", "SUM(Ventes[ca_catalogue_usd]) - SUM(Ventes[ca_usd])", ARGENT, "3. Marge et remises"),
     ("Taux de remise", "DIVIDE([Remises (USD)], SUM(Ventes[ca_catalogue_usd]))", POURCENT, "3. Marge et remises"),
     ("Délai moyen en ligne (jours)", 'CALCULATE(AVERAGE(Ventes[delai_livraison_j]), Ventes[canal] = "En ligne")', "0.0", "4. Livraison"),
     ("Délai en ligne, années complètes", "CALCULATE([Délai moyen en ligne (jours)], Calendrier[annee_complete] = TRUE())", "0.0", "4. Livraison"),
-    ("Délai en ligne 2025", "CALCULATE([Délai moyen en ligne (jours)], Calendrier[annee] = 2025)", "0.0", "4. Livraison"),
+    ("Délai en ligne 2025", "CALCULATE([Délai moyen en ligne (jours)], REMOVEFILTERS(Calendrier), Calendrier[annee] = 2025)", "0.0", "4. Livraison"),
     ("Devise affichée", 'SELECTEDVALUE(Devises[devise], "USD")', None, "5. Devises"),
     ("CA (devise choisie)",
      'VAR dev = [Devise affichée] RETURN SUMX(VALUES(Ventes[date_commande]), CALCULATE(SUM(Ventes[ca_usd])) * '
      'LOOKUPVALUE(Change[taux_usd_vers_devise], Change[date], Ventes[date_commande], Change[devise], dev))', ARGENT, "5. Devises"),
     ("CA (devise choisie), années complètes", "CALCULATE([CA (devise choisie)], Calendrier[annee_complete] = TRUE())", ARGENT, "5. Devises"),
-    ("CA 2025 (devise choisie)", "CALCULATE([CA (devise choisie)], Calendrier[annee] = 2025)", ARGENT, "5. Devises"),
+    ("CA 2025 (devise choisie)", "CALCULATE([CA (devise choisie)], REMOVEFILTERS(Calendrier), Calendrier[annee] = 2025)", ARGENT, "5. Devises"),
     ("Titre CA devise", '"Chiffre d\'affaires 2025 en " & [Devise affichée]', None, "5. Devises"),
 ]
 t = "".join(mesure(*x) for x in M)
@@ -115,13 +126,14 @@ cc = {"client": "int", "pays": "text", "continent": "text", "genre": "text", "tr
 ecrire_table("Clients", "".join(colonne(c, ty) for c, ty in cc.items()) + partition("Clients", m_parquet("clients.parquet", cc)))
 
 cp = {"produit": "int", "nom": "text", "marque": "text", "categorie": "text", "sous_categorie": "text", "couleur": "text"}
+# La marge de chaque produit est calculée dans la formule, sans colonne visible : un rôle filtre des lignes, pas des colonnes,
+# et une colonne « marge 2025 » aurait montré la marge mondiale à une direction régionale. La classe, elle, reste mondiale.
 abc = (
-    "\tcolumn 'Marge 2025' = CALCULATE(SUM(Ventes[ca_usd]) - SUM(Ventes[cout_usd]), Calendrier[annee] = 2025)\n"
-    "\t\tdataType: double\n\t\tformatString: #,0\n\t\tsummarizeBy: none\n\t\tisHidden\n\n"
-    "\tcolumn 'Classe ABC' = VAR m = Produits[Marge 2025] VAR p = Produits[produit] "
-    "VAR total = SUM(Produits[Marge 2025]) "
-    "VAR cumul = SUMX(FILTER(Produits, Produits[Marge 2025] > m || (Produits[Marge 2025] = m && Produits[produit] <= p)), Produits[Marge 2025]) "
-    "RETURN IF(ISBLANK(m), \"Sans vente en 2025\", IF(DIVIDE(cumul, total) <= 0.8, \"A\", IF(DIVIDE(cumul, total) <= 0.95, \"B\", \"C\")))\n"
+    "\tcolumn 'Classe ABC' = VAR t = GROUPBY(SELECTCOLUMNS(FILTER(Ventes, YEAR(Ventes[date_commande]) = 2025), "
+    "\"p\", Ventes[produit], \"v\", Ventes[ca_usd] - Ventes[cout_usd]), [p], \"mp\", SUMX(CURRENTGROUP(), [v])) "
+    "VAR code_produit = Produits[produit] VAR x = MAXX(FILTER(t, [p] = code_produit), [mp]) "
+    "VAR part_cumulee = DIVIDE(SUMX(FILTER(t, [mp] > x || ([mp] = x && [p] <= code_produit)), [mp]), SUMX(t, [mp])) "
+    "RETURN IF(ISBLANK(x), \"Sans vente en 2025\", IF(part_cumulee <= 0.8, \"A\", IF(part_cumulee <= 0.95, \"B\", \"C\")))\n"
     "\t\tdataType: string\n\t\tsummarizeBy: none\n\n")
 ecrire_table("Produits", abc + "".join(colonne(c, ty) for c, ty in cp.items()) + partition("Produits", m_parquet("produits.parquet", cp)))
 
@@ -136,6 +148,9 @@ for c, ty in ccal.items():
     extra = {"date": "\n\t\tisKey", "mois": "\n\t\tsortByColumn: mois_num", "annee_mois": "\n\t\tsortByColumn: ordre_annee_mois"}.get(c, "")
     tcal += colonne(c, ty, extra=extra)
 tcal += colonne("annee_texte", "text", extra="\n\t\tsortByColumn: annee")
+# Un vrai axe de dates : les 36 mois tiennent dans le graphique, sans barre de défilement.
+tcal += ("\tcolumn premier_du_mois = DATE(YEAR(Calendrier[date]), MONTH(Calendrier[date]), 1)\n"
+         "\t\tdataType: dateTime\n\t\tformatString: mmm yyyy\n\t\tsummarizeBy: none\n\n")
 tcal += partition("Calendrier", m_parquet("calendrier.parquet", ccal, etape_annee))
 ecrire_table("Calendrier", tcal)
 
@@ -199,7 +214,7 @@ shutil.copy(THEME_SOURCE, RP / "StaticResources" / "SharedResources" / "BaseThem
     "resourcePackages": [{"name": "SharedResources", "type": "SharedResources",
                           "items": [{"name": "Fluent2-CY26SU11", "path": "BaseThemes/Fluent2-CY26SU11.json", "type": "BaseTheme"}]}],
     "settings": {"useStylableVisualContainerHeader": True, "exportDataMode": "AllowSummarized", "defaultDrillFilterOtherVisuals": True,
-                 "allowChangeFilterTypes": True, "defaultFilterActionIsDataFilter": True, "useEnhancedTooltips": True, "useDefaultAggregateDisplayName": True}}, indent=2), encoding="utf-8")
+                 "allowChangeFilterTypes": True, "defaultFilterActionIsDataFilter": True, "useEnhancedTooltips": True, "useDefaultAggregateDisplayName": True, "locale": "fr-FR"}}, indent=2), encoding="utf-8")
 
 
 def lit(v):
@@ -298,9 +313,9 @@ ANNEE = champ("Calendrier", "annee_texte")
 
 # ---------------------------------------------------------------- page 1 : vue d'ensemble
 p1 = page("p1vuedensemble00001", "Vue d'ensemble")
-texte(p1, "t1titre000000000001", 16, 12, 1248, 70, ["Le chiffre d'affaires a culminé en 2023, puis reculé de 33 % en deux ans"])
+texte(p1, "t1titre000000000001", 16, 12, 1248, 70, ["Vue d'ensemble des ventes, 2017 à 2025"])
 for i, (mes, lib, ton, mil) in enumerate([("CA 2025", "Chiffre d'affaires 2025 (M USD)", NUIT, True),
-                                          ("Évolution 2025 sur 2024", "Évolution 2025 sur 2024", ORANGE, False),
+                                          ("Évolution 2025 sur 2024", "Évolution 2025 sur 2024", NUIT, False),
                                           ("Taux de marge 2025", "Taux de marge 2025", NUIT, False),
                                           ("Panier moyen 2025", "Panier moyen 2025 (USD)", NUIT, False),
                                           ("Délai en ligne 2025", "Délai de livraison en ligne 2025 (jours)", NUIT, False)]):
@@ -316,30 +331,44 @@ visuel(p1, "g1caannee000000006", 16, 218, 760, 450, "columnChart",
         "labels": [{"properties": {"show": lit("true"), "labelDisplayUnits": lit("1000000D"), "labelPrecision": lit("0L")}}],
         "legend": [{"properties": {"show": lit("true"), "position": lit("'Top'")}}]},
        titre("Chiffre d'affaires par année et par canal (M USD)", "2016 exclue : les ventes commencent le 18 mai 2016"))
-visuel(p1, "g1prix00000000007", 792, 218, 472, 450, "lineChart",
+visuel(p1, "g1prix00000000007", 792, 218, 472, 217, "lineChart",
        {"queryState": {"Category": {"projections": [{**ANNEE, "active": True}]},
                        "Y": {"projections": [champ("Ventes", "Prix moyen par unité, années complètes", True)]}},
         "sortDefinition": tri("Calendrier", "annee_texte", sens="Ascending")},
-       {**SANS_GRILLE, "dataPoint": [{"properties": {"fill": couleur(ORANGE)}, "selector": {"metadata": "Ventes.Prix moyen par unité, années complètes"}}],
+       {**SANS_GRILLE, "dataPoint": [{"properties": {"fill": couleur(BLEU)}, "selector": {"metadata": "Ventes.Prix moyen par unité, années complètes"}}],
         "labels": [{"properties": {"show": lit("true")}}]},
-       titre("Prix moyen de l'unité vendue (USD)", "Le panier baisse parce que les clients achètent moins cher"))
+       titre("Prix moyen de l'unité vendue (USD)", "Le tarif a changé le 3 juillet 2023"))
+visuel(p1, "g1clients000000009", 792, 451, 472, 217, "lineChart",
+       {"queryState": {"Category": {"projections": [{**champ("Calendrier", "premier_du_mois"), "active": True}]},
+                       "Y": {"projections": [champ("Ventes", "Clients actifs depuis 2023", True)]}},
+        "sortDefinition": tri("Calendrier", "premier_du_mois", sens="Ascending")},
+       {"categoryAxis": [{"properties": {"showAxisTitle": lit("false"), "gridlineShow": lit("false"), "axisType": lit("'Scalar'")}}],
+        "valueAxis": [{"properties": {"showAxisTitle": lit("false"), "gridlineShow": lit("false"), "show": lit("true"),
+                                      "start": lit("0D"), "labelDisplayUnits": lit("1D")}}],
+        "dataPoint": [{"properties": {"fill": couleur(BLEU)}, "selector": {"metadata": "Ventes.Clients actifs depuis 2023"}}]},
+       titre("Clients actifs par mois, depuis 2023", "Clients ayant passé au moins une commande dans le mois"))
 texte(p1, "t1source0000000008", 16, 680, 1248, 30, [SOURCE], "9pt", False, GRIS_TEXTE)
 
 # ---------------------------------------------------------------- page 2 : d'où vient la baisse
 p2 = page("p2baisse00000000001", "D'où vient la baisse")
-texte(p2, "t2titre000000000001", 16, 12, 1248, 70, ["La baisse depuis 2023 vient surtout des États-Unis et des ordinateurs"])
-for nom, x, w, table, col, tt in [("b2pays00000000002", 16, 620, "Clients", "pays", "Écart de chiffre d'affaires 2025 sur 2023, par pays du client (M USD)"),
-                                  ("b2categ0000000003", 652, 612, "Produits", "categorie", "Écart de chiffre d'affaires 2025 sur 2023, par catégorie (M USD)")]:
-    visuel(p2, nom, x, 92, w, 500, "clusteredBarChart",
+texte(p2, "t2titre000000000001", 16, 12, 1248, 70, ["D'où vient l'écart entre 2023 et 2025 ?"])
+for i, (mes, lib) in enumerate([("Écart 2025 sur 2023", "Écart total (M USD)"),
+                                ("Effet volume", "Articles vendus en moins ou en plus (M USD)"),
+                                ("Effet prix", "Prix des mêmes produits (M USD)"),
+                                ("Effet choix de produits", "Choix de produits moins ou plus chers (M USD)")]):
+    carte(p2, f"c2carte{i}0000000000", 16 + i * 315, 92, 303, mes, lib, NUIT, True)
+for nom, x, w, table, col, tt in [("b2pays00000000002", 16, 408, "Clients", "pays", "Écart par pays du client (M USD)"),
+                                  ("b2categ0000000003", 436, 408, "Produits", "categorie", "Écart par catégorie (M USD)"),
+                                  ("b2canal0000000006", 856, 408, "Ventes", "canal", "Écart par canal (M USD)")]:
+    visuel(p2, nom, x, 218, w, 390, "clusteredBarChart",
            {"queryState": {"Category": {"projections": [{**champ(table, col), "active": True}]},
                            "Y": {"projections": [champ("Ventes", "Écart 2025 sur 2023", True)]}},
             "sortDefinition": tri("Ventes", "Écart 2025 sur 2023", True, "Ascending")},
            {**SANS_GRILLE, "dataPoint": [{"properties": {"fill": couleur(NUIT)}}],
             "labels": [{"properties": {"show": lit("true"), "labelDisplayUnits": lit("1000000D"), "labelPrecision": lit("1L")}}]},
            titre(tt))
-texte(p2, "t2lecture0000000004", 16, 604, 1248, 70,
-      ["Lecture : les États-Unis font 79 % de la baisse, et leurs 21 magasins ouverts reculent tous, de 40 à 59 %. "
-       "Les ordinateurs en font 49 %. Le nombre d'articles par commande ne bouge pas : c'est le prix moyen de l'unité vendue qui baisse."],
+texte(p2, "t2lecture0000000004", 16, 618, 1248, 50,
+      ["Lecture : cliquer sur un pays montre ce qui y recule. L'écart total est la somme des trois autres cartes."],
       "11pt", False, NUIT)
 texte(p2, "t2source0000000005", 16, 680, 1248, 30, [SOURCE], "9pt", False, GRIS_TEXTE)
 
@@ -356,6 +385,7 @@ visuel(p3, "x3abc0000000000002", 16, 92, 520, 260, "tableEx",
 texte(p3, "t3lecture0000000003", 16, 368, 520, 200,
       ["Comment s'en servir : les produits A ne doivent jamais manquer en stock et méritent la meilleure place. "
        "Les produits C sont à revoir : peu de marge pour une place dans le catalogue.",
+       "La classe est calculée sur les ventes du monde entier : elle ne change pas d'une direction à l'autre.",
        "Cliquer sur une classe filtre la liste de droite."], "11pt", False, NUIT)
 visuel(p3, "x3liste00000000004", 552, 92, 712, 576, "tableEx",
        {"queryState": {"Values": {"projections": [champ("Produits", "nom", libelle="Produit"),
@@ -369,13 +399,13 @@ texte(p3, "t3source0000000005", 16, 680, 1248, 30, [SOURCE], "9pt", False, GRIS_
 
 # ---------------------------------------------------------------- page 4 : devises et livraison
 p4 = page("p4devises000000001", "Devises et livraison")
-texte(p4, "t4titre000000000001", 16, 12, 1248, 70, ["Chaque direction lit les ventes dans sa devise ; la livraison en ligne s'accélère"])
+texte(p4, "t4titre000000000001", 16, 12, 1248, 70, ["Ventes dans votre devise ; livraison en ligne autour de 3 jours depuis 2023"])
 visuel(p4, "s4devise0000000002", 16, 92, 300, 240, "slicer",
        {"queryState": {"Values": {"projections": [{**champ("Devises", "libelle"), "active": True}]}}},
        {"data": [{"properties": {"mode": lit("'Basic'")}}], "selection": [{"properties": {"singleSelect": lit("true")}}],
         "header": [{"properties": {"show": lit("false")}}]},
        titre("Devise d'affichage", "Aucune sélection = dollar américain"))
-carte(p4, "c4ca0000000000003", 16, 348, 300, "CA 2025 (devise choisie)", "Chiffre d'affaires 2025 (millions)", ORANGE, True, mesure_titre="Titre CA devise")
+carte(p4, "c4ca0000000000003", 16, 348, 300, "CA 2025 (devise choisie)", "Chiffre d'affaires 2025 (millions)", BLEU, True, mesure_titre="Titre CA devise")
 visuel(p4, "g4cadevise00000004", 332, 92, 932, 300, "columnChart",
        {"queryState": {"Category": {"projections": [{**ANNEE, "active": True}]},
                        "Y": {"projections": [champ("Ventes", "CA (devise choisie), années complètes", True)]}},
@@ -387,7 +417,7 @@ visuel(p4, "g4delai0000000005", 332, 408, 932, 260, "lineChart",
        {"queryState": {"Category": {"projections": [{**ANNEE, "active": True}]},
                        "Y": {"projections": [champ("Ventes", "Délai en ligne, années complètes", True)]}},
         "sortDefinition": tri("Calendrier", "annee_texte", sens="Ascending")},
-       {**SANS_GRILLE, "dataPoint": [{"properties": {"fill": couleur(ORANGE)}, "selector": {"metadata": "Ventes.Délai en ligne, années complètes"}}],
+       {**SANS_GRILLE, "dataPoint": [{"properties": {"fill": couleur(BLEU)}, "selector": {"metadata": "Ventes.Délai en ligne, années complètes"}}],
         "labels": [{"properties": {"show": lit("true")}}]},
        titre("Délai moyen de livraison des commandes en ligne (jours)", "En magasin, le client repart avec le produit"))
 texte(p4, "t4source0000000006", 16, 680, 1248, 30, [SOURCE], "9pt", False, GRIS_TEXTE)

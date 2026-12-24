@@ -54,12 +54,12 @@ Ce journal suit le projet dans l'ordre où il s'est déroulé : ce que j'ai cher
 - **Question 3 intégrée à la question 2.** L'analyse par pays et par magasin sert à expliquer la baisse ; elle est traitée avec elle.
 - Le fil des « pourquoi », chaque étape étant une requête :
   1. Le chiffre d'affaires culmine en 2023 (43,8 millions de dollars) et recule à 29,3 millions en 2025 : -33 %. Le taux de marge reste à 56 %.
-  2. Pourquoi ? Pour moitié moins de commandes (-18 %), pour moitié des paniers plus petits (-19 %).
+  2. Pourquoi ? D'abord des articles vendus en moins (-8,1 millions), puis les prix (-3,4) et des produits moins chers (-3,1).
   3. Moins de commandes, pourquoi ? Moins de clients actifs (16 532 puis 13 834), pas des clients qui commandent moins souvent.
   4. Paniers plus petits, pourquoi ? Le nombre d'articles par commande ne bouge pas ; c'est le prix moyen de l'unité vendue qui baisse (302,7 puis 248,0 dollars).
-  5. Ce prix baisse, pourquoi ? Sur les mêmes produits, le prix catalogue baisse de 10 % ; le reste, environ 9 %, vient d'achats tournés vers des produits moins chers. Les remises, elles, restent à 5,9 %.
-  6. Où ? Les États-Unis font 79 % de la baisse, sur leurs 21 magasins (tous en recul de 40 à 59 %) et en ligne. En 2025, l'Europe et l'Australie repartent déjà à la hausse.
-  7. Je m'arrête là : la cause des baisses de prix catalogue est un choix du générateur de données. Dans une vraie mission, c'est la question que je poserais à la direction commerciale.
+  5. Ce prix baisse, pourquoi ? Le tarif change d'un coup le 3 juillet 2023, avec un taux par famille (ordinateurs -33 %, électroménager +11 %) ; le reste vient d'achats tournés vers des produits moins chers. Les remises, elles, restent à 5,9 %.
+  6. Où ? Les États-Unis font 79 % de la baisse, sur le site (-6,0 millions) autant que dans les magasins (-5,4 millions). En 2025, l'Europe et l'Australie repartent déjà à la hausse.
+  7. Je m'arrête là : le changement de tarif est un réglage du générateur de données : même jour et même taux pour toute une famille, et les coûts bougent avec les prix. Dans une vraie mission, c'est la question que je poserais à la direction commerciale.
 - Figures : `figures/01_ca_par_annee.png` et `figures/02_delais_en_ligne.png`.
 
 ## Étape 5 : tableau de bord Power BI (`scripts/05_powerbi.py`, `powerbi/`)
@@ -71,9 +71,10 @@ Ce journal suit le projet dans l'ordre où il s'est déroulé : ce que j'ai cher
 - **Erreurs relevées à l'ouverture et corrigées dans le script :**
   - un sous-titre automatique en anglais (« by pays ») s'affichait sous les graphiques sans sous-titre ;
   - le titre de la carte en devise affichait « d''affaires » (apostrophe doublée) ;
-  - les courbes restaient dans la couleur par défaut au lieu de l'orange ;
+  - les courbes restaient dans la couleur par défaut ;
   - la dernière colonne du tableau des produits était coupée ;
   - pour que la page 2 se lise pays par pays, un clic filtre désormais les autres graphiques au lieu de les surligner.
+- **Corrigé après une relecture critique (décembre 2026) :** la note envoyait interroger les magasins américains sans dire que le site y perd plus encore ; le changement de prix du 3 juillet 2023 était vu comme une baisse lente de 10 % ; une colonne masquée montrait la marge mondiale à toutes les directions ; les titres fixes devenaient faux sous un rôle. La page 2 montre maintenant les trois causes de l'écart et le canal, la page 1 les clients actifs par mois.
 - **Recoupements avec le SQL**, faits dans Power BI Desktop :
 
 | Chiffre | SQL | Power BI |
@@ -91,5 +92,5 @@ Ce journal suit le projet dans l'ordre où il s'est déroulé : ce que j'ai cher
 ## Ce que je ferais avec de vraies données
 
 - Relancer les 18 contrôles à chaque actualisation et alerter si l'un d'eux n'est plus à zéro.
-- Demander à la direction commerciale pourquoi les prix catalogue ont baissé, et suivre les clients américains perdus (qui sont-ils, vers quoi sont-ils partis).
+- Demander à la direction commerciale pourquoi les prix catalogue ont changé en juillet 2023, et suivre les clients américains perdus (qui sont-ils, vers quoi sont-ils partis).
 - Publier le rapport dans le service Power BI, rattacher chaque directeur à son rôle et planifier l'actualisation.

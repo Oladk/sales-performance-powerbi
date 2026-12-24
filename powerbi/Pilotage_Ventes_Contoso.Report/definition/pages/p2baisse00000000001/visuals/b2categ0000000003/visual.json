@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "b2categ0000000003",
   "position": {
-    "x": 652,
-    "y": 92,
+    "x": 436,
+    "y": 218,
     "z": 0,
-    "height": 500,
-    "width": 612,
+    "height": 390,
+    "width": 408,
     "tabOrder": 0
   },
   "visual": {
@@ -178,7 +178,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Écart de chiffre d'affaires 2025 sur 2023, par catégorie (M USD)'"
+                  "Value": "'Écart par catégorie (M USD)'"
                 }
               }
             },

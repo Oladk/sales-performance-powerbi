@@ -3,9 +3,9 @@
   "name": "t2lecture0000000004",
   "position": {
     "x": 16,
-    "y": 604,
+    "y": 618,
     "z": 1,
-    "height": 70,
+    "height": 50,
     "width": 1248,
     "tabOrder": 1
   },
@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Lecture : les États-Unis font 79 % de la baisse, et leurs 21 magasins ouverts reculent tous, de 40 à 59 %. Les ordinateurs en font 49 %. Le nombre d'articles par commande ne bouge pas : c'est le prix moyen de l'unité vendue qui baisse.",
+                    "value": "Lecture : cliquer sur un pays montre ce qui y recule. L'écart total est la somme des trois autres cartes.",
                     "textStyle": {
                       "fontSize": "11pt",
                       "fontWeight": "normal",

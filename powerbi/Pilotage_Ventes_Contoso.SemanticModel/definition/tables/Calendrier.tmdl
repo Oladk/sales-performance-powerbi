@@ -1,39 +1,47 @@
 table Calendrier
-
+	lineageTag: b9b87a4e-ff30-4f13-92ea-5c5975c661d5
 	dataCategory: Time
 
 	column date
 		dataType: dateTime
-		formatString: dd/mm/yyyy
+		isKey
+		formatString: Long Date
+		lineageTag: 6bd7a291-f07f-4e1e-ba78-60d75672afeb
 		summarizeBy: none
 		sourceColumn: date
-		isKey
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column annee
 		dataType: int64
 		formatString: 0
+		lineageTag: f5a8b6c8-18d1-41e1-9146-5934a4e8536d
 		summarizeBy: none
 		sourceColumn: annee
 
 	column trimestre
 		dataType: string
+		lineageTag: 40d6452b-2613-48c4-967c-0c74267f9e9f
 		summarizeBy: none
 		sourceColumn: trimestre
 
 	column mois_num
 		dataType: int64
 		formatString: 0
+		lineageTag: 07cf0540-a057-4cba-ab61-fd27fc154b26
 		summarizeBy: none
 		sourceColumn: mois_num
 
 	column mois
 		dataType: string
+		lineageTag: 3392719c-167c-484b-b496-41a94ed4bb07
 		summarizeBy: none
 		sourceColumn: mois
 		sortByColumn: mois_num
 
 	column annee_mois
 		dataType: string
+		lineageTag: f78d86aa-a270-4df2-bc4f-3a4e42bfe4a2
 		summarizeBy: none
 		sourceColumn: annee_mois
 		sortByColumn: ordre_annee_mois
@@ -41,24 +49,34 @@ table Calendrier
 	column ordre_annee_mois
 		dataType: int64
 		formatString: 0
+		lineageTag: ba27887a-6349-4260-b892-01044eeaf1f4
 		summarizeBy: none
 		sourceColumn: ordre_annee_mois
 
 	column jour_ouvre
 		dataType: boolean
+		lineageTag: ae8ee1e1-da8d-4448-a471-2d536fbc3093
 		summarizeBy: none
 		sourceColumn: jour_ouvre
 
 	column annee_complete
 		dataType: boolean
+		lineageTag: b03fc607-ee3a-4e58-b406-da64764f08ab
 		summarizeBy: none
 		sourceColumn: annee_complete
 
 	column annee_texte
 		dataType: string
+		lineageTag: 7e85a611-5b0d-4bfe-b4e6-591db517e83a
 		summarizeBy: none
 		sourceColumn: annee_texte
 		sortByColumn: annee
+
+	column premier_du_mois = DATE(YEAR(Calendrier[date]), MONTH(Calendrier[date]), 1)
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: b8ab4f1f-601f-4d7a-8aae-bfa81cd36e6f
+		summarizeBy: none
 
 	partition Calendrier = m
 		mode: import

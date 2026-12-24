@@ -57,7 +57,7 @@ Le besoin de départ comprenait : « Quelle part de l'écart vient du taux de ch
 
 ## Questions ouvertes pour le client
 
-1. Pourquoi les prix catalogue ont-ils baissé de 10 % entre 2023 et 2025 sur les mêmes produits : concurrence, politique de prix, fin de vie des produits ?
-2. Quels clients américains sont partis depuis 2023, et vers quoi ?
+1. Pourquoi les prix catalogue ont-ils changé le 3 juillet 2023, le même jour pour tous les produits : concurrence, politique de prix, nouveau fournisseur ?
+2. Quels clients américains sont partis depuis 2023, sur le site et en magasin, et vers quoi ?
 3. Quel seuil de délai de livraison en ligne la direction juge-t-elle acceptable ?
 4. Le classement ABC doit-il se faire sur la marge (choix actuel) ou sur le chiffre d'affaires ?

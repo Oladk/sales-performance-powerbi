@@ -13,6 +13,7 @@ Conventions :
 |---|---|---|---|
 | CA (USD) | Somme du chiffre d'affaires net | `SUM(Ventes[ca_usd])` | `q1_ca_par_annee` |
 | Commandes | Nombre de commandes distinctes | `DISTINCTCOUNT(Ventes[commande])` | `q1_ca_par_annee` |
+| Clients actifs | Clients ayant passé au moins une commande | `DISTINCTCOUNT(Ventes[client])` | `q2h_clients_actifs` |
 | Panier moyen (USD) | Chiffre d'affaires par commande | `DIVIDE([CA (USD)], [Commandes])` | `q2a_volume_et_panier` |
 | Prix moyen par unité (USD) | Chiffre d'affaires par article vendu | `DIVIDE([CA (USD)], SUM(Ventes[quantite]))` | `q2e_composition_du_panier` |
 | CA années complètes | Chiffre d'affaires, 2016 exclue | `CALCULATE([CA (USD)], Calendrier[annee_complete] = TRUE())` | `q1_ca_par_annee` |
@@ -27,6 +28,9 @@ Conventions :
 | Évolution du CA | Variation sur l'année précédente ; vide pour 2016 et 2017 | `VAR a = MAX(Calendrier[annee]) RETURN IF(a <= 2017, BLANK(), DIVIDE([CA (USD)] - [CA année précédente], [CA année précédente]))` |
 | CA cumul annuel | Cumul depuis le 1er janvier | `TOTALYTD([CA (USD)], Calendrier[date])` |
 | Écart 2025 sur 2023 | Écart entre le pic de 2023 et 2025 | `[CA 2025] - [CA 2023]` |
+| Effet volume | Écart d'articles vendus x prix moyen 2023 | vérifié par `q2j_volume_prix_mix` |
+| Effet prix | Changement de prix des mêmes produits, sur les quantités 2025 | vérifié par `q2j_volume_prix_mix` |
+| Effet choix de produits | Le reste : achats tournés vers des produits moins chers ou plus chers | `[Écart 2025 sur 2023] - [Effet volume] - [Effet prix]` |
 | Évolution 2025 sur 2024 | Variation de la dernière année | `DIVIDE([CA 2025] - [CA 2024], [CA 2024])` |
 
 L'évolution est vide pour 2017 parce que 2016 est incomplète : une hausse calculée sur une demi-année serait trompeuse.
@@ -41,15 +45,17 @@ L'évolution est vide pour 2017 parce que 2016 est incomplète : une hausse calc
 | Remises (USD) | Chiffre d'affaires au prix catalogue moins chiffre d'affaires net | `SUM(Ventes[ca_catalogue_usd]) - SUM(Ventes[ca_usd])` | `r1_totaux_generaux` |
 | Taux de remise | Remises / chiffre d'affaires au prix catalogue | `DIVIDE([Remises (USD)], SUM(Ventes[ca_catalogue_usd]))` | `q4_remises` |
 
-**Classe ABC** (colonne calculée de la table `Produits`). Les produits sont rangés du plus au moins rentable en 2025. Un produit est en classe A tant que la marge cumulée jusqu'à lui ne dépasse pas 80 % du total, en B jusqu'à 95 %, en C au-delà. Les produits sans vente en 2025 ont leur propre catégorie. En cas d'égalité de marge, le numéro de produit départage, pour que le classement soit stable.
+**Classe ABC** (colonne calculée de la table `Produits`). Les produits sont rangés du plus au moins rentable en 2025. Un produit est en classe A tant que la marge cumulée jusqu'à lui ne dépasse pas 80 % du total, en B jusqu'à 95 %, en C au-delà. Les produits sans vente en 2025 ont leur propre catégorie. En cas d'égalité de marge, le numéro de produit départage, pour que le classement soit stable. La classe est calculée sur le monde entier : elle est la même pour toutes les directions. La marge de chaque produit n'est pas gardée en colonne, car la sécurité par continent ne protège pas une colonne calculée.
 
 ```
 Classe ABC =
-VAR m = Produits[Marge 2025]
-VAR p = Produits[produit]
-VAR total = SUM(Produits[Marge 2025])
-VAR cumul = SUMX(FILTER(Produits, Produits[Marge 2025] > m || (Produits[Marge 2025] = m && Produits[produit] <= p)), Produits[Marge 2025])
-RETURN IF(ISBLANK(m), "Sans vente en 2025", IF(DIVIDE(cumul, total) <= 0.8, "A", IF(DIVIDE(cumul, total) <= 0.95, "B", "C")))
+VAR t = GROUPBY(
+    SELECTCOLUMNS(FILTER(Ventes, YEAR(Ventes[date_commande]) = 2025), "p", Ventes[produit], "v", Ventes[ca_usd] - Ventes[cout_usd]),
+    [p], "mp", SUMX(CURRENTGROUP(), [v]))
+VAR id = Produits[produit]
+VAR x = MAXX(FILTER(t, [p] = id), [mp])
+VAR part = DIVIDE(SUMX(FILTER(t, [mp] > x || ([mp] = x && [p] <= id)), [mp]), SUMX(t, [mp]))
+RETURN IF(ISBLANK(x), "Sans vente en 2025", IF(part <= 0.8, "A", IF(part <= 0.95, "B", "C")))
 ```
 
 ## 4. Livraison

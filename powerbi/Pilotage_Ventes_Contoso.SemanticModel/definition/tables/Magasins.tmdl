@@ -1,41 +1,53 @@
 table Magasins
+	lineageTag: ec9ad2c4-cfaf-4aec-90f8-466586fe6924
 
 	column magasin
 		dataType: int64
 		formatString: 0
+		lineageTag: ad594c5a-535d-48fd-aff2-38e75ca8ea9b
 		summarizeBy: none
 		sourceColumn: magasin
 
 	column nom
 		dataType: string
+		lineageTag: 6cf77424-48b6-4c0b-9b01-b9294084aef0
 		summarizeBy: none
 		sourceColumn: nom
 
 	column pays
 		dataType: string
+		lineageTag: 32c15b9f-f8d2-4013-8aa1-584da5d91630
 		summarizeBy: none
 		sourceColumn: pays
 
 	column statut
 		dataType: string
+		lineageTag: 2d9c7796-99e4-492b-b344-215689b9fb16
 		summarizeBy: none
 		sourceColumn: statut
 
 	column date_ouverture
 		dataType: dateTime
-		formatString: dd/mm/yyyy
+		formatString: Long Date
+		lineageTag: 3412f1fc-bb35-4f22-88d0-91d3af6dfae4
 		summarizeBy: none
 		sourceColumn: date_ouverture
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column date_fermeture
 		dataType: dateTime
-		formatString: dd/mm/yyyy
+		formatString: Long Date
+		lineageTag: b7aa3bc3-97be-4248-b4ac-6d17e73b0090
 		summarizeBy: none
 		sourceColumn: date_fermeture
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column surface_m2
 		dataType: double
 		formatString: #,0.00
+		lineageTag: 38adbf41-f9ad-48ce-9ea7-459073f66e98
 		summarizeBy: none
 		sourceColumn: surface_m2
 

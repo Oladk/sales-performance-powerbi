@@ -1,43 +1,45 @@
 table Produits
+	lineageTag: e39d6a50-aa7c-4872-bd23-886c8924e6e9
 
-	column 'Marge 2025' = CALCULATE(SUM(Ventes[ca_usd]) - SUM(Ventes[cout_usd]), Calendrier[annee] = 2025)
-		dataType: double
-		formatString: #,0
-		summarizeBy: none
-		isHidden
-
-	column 'Classe ABC' = VAR m = Produits[Marge 2025] VAR p = Produits[produit] VAR total = SUM(Produits[Marge 2025]) VAR cumul = SUMX(FILTER(Produits, Produits[Marge 2025] > m || (Produits[Marge 2025] = m && Produits[produit] <= p)), Produits[Marge 2025]) RETURN IF(ISBLANK(m), "Sans vente en 2025", IF(DIVIDE(cumul, total) <= 0.8, "A", IF(DIVIDE(cumul, total) <= 0.95, "B", "C")))
+	column 'Classe ABC' = VAR t = GROUPBY(SELECTCOLUMNS(FILTER(Ventes, YEAR(Ventes[date_commande]) = 2025), "p", Ventes[produit], "v", Ventes[ca_usd] - Ventes[cout_usd]), [p], "mp", SUMX(CURRENTGROUP(), [v])) VAR code_produit = Produits[produit] VAR x = MAXX(FILTER(t, [p] = code_produit), [mp]) VAR part_cumulee = DIVIDE(SUMX(FILTER(t, [mp] > x || ([mp] = x && [p] <= code_produit)), [mp]), SUMX(t, [mp])) RETURN IF(ISBLANK(x), "Sans vente en 2025", IF(part_cumulee <= 0.8, "A", IF(part_cumulee <= 0.95, "B", "C")))
 		dataType: string
+		lineageTag: 9ca77260-009f-4ca8-a5c7-23e440440d21
 		summarizeBy: none
 
 	column produit
 		dataType: int64
 		formatString: 0
+		lineageTag: 0c3135b6-5a76-4197-b6e0-ec6cdf7bcdae
 		summarizeBy: none
 		sourceColumn: produit
 
 	column nom
 		dataType: string
+		lineageTag: 9d5b69b2-7b3a-4bb9-83db-66eb87c6be03
 		summarizeBy: none
 		sourceColumn: nom
 
 	column marque
 		dataType: string
+		lineageTag: ed08b35d-9cf8-4a91-9faa-8c2c556ee481
 		summarizeBy: none
 		sourceColumn: marque
 
 	column categorie
 		dataType: string
+		lineageTag: 689872a0-58fc-48c6-a50b-b187ad313925
 		summarizeBy: none
 		sourceColumn: categorie
 
 	column sous_categorie
 		dataType: string
+		lineageTag: 1447cc66-87be-4ea8-8dd5-f66ca48a9c56
 		summarizeBy: none
 		sourceColumn: sous_categorie
 
 	column couleur
 		dataType: string
+		lineageTag: 26bd0070-fa94-4c12-8251-a5314fe149f0
 		summarizeBy: none
 		sourceColumn: couleur
 

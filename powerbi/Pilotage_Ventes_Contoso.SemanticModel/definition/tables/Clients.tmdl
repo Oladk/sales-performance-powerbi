@@ -1,28 +1,34 @@
 table Clients
+	lineageTag: 29a89764-a9ad-436e-80f1-5c52cecb65b1
 
 	column client
 		dataType: int64
 		formatString: 0
+		lineageTag: 77fb18ea-114b-4468-8e7f-c8717bac45e4
 		summarizeBy: none
 		sourceColumn: client
 
 	column pays
 		dataType: string
+		lineageTag: 373040ff-2bb3-49be-a14e-1606c24b4151
 		summarizeBy: none
 		sourceColumn: pays
 
 	column continent
 		dataType: string
+		lineageTag: 73a2ce47-0e02-4f66-a278-5be0fceca4c4
 		summarizeBy: none
 		sourceColumn: continent
 
 	column genre
 		dataType: string
+		lineageTag: 7c9eed9d-3d5e-4ffb-a931-d83d638c8470
 		summarizeBy: none
 		sourceColumn: genre
 
 	column tranche_age
 		dataType: string
+		lineageTag: 1e3a362e-d917-4d36-8449-9bbb0d60512e
 		summarizeBy: none
 		sourceColumn: tranche_age
 

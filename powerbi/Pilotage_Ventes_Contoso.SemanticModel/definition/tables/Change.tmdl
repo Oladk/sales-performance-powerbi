@@ -1,21 +1,26 @@
 table Change
-
 	isHidden
+	lineageTag: 13534141-cd44-48d3-bae5-caea53a899e3
 
 	column date
 		dataType: dateTime
-		formatString: dd/mm/yyyy
+		formatString: Long Date
+		lineageTag: a40a0d75-5d1f-4611-81e3-63c4010c57dc
 		summarizeBy: none
 		sourceColumn: date
 
+		annotation UnderlyingDateTimeDataType = Date
+
 	column devise
 		dataType: string
+		lineageTag: 9900fef9-bf38-4045-9603-37479c9deb77
 		summarizeBy: none
 		sourceColumn: devise
 
 	column taux_usd_vers_devise
 		dataType: double
 		formatString: #,0.00
+		lineageTag: f9666a1a-13a5-4e72-93bf-5c06959c787c
 		summarizeBy: none
 		sourceColumn: taux_usd_vers_devise
 

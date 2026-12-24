@@ -8,6 +8,10 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
+annotation PBI_QueryOrder = ["Ventes","Clients","Produits","Magasins","Calendrier","Change","Devises","DossierDonnees"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
 ref table Ventes
 ref table Clients
 ref table Produits
@@ -16,4 +20,9 @@ ref table Calendrier
 ref table Change
 ref table Devises
 
+ref role 'Direction Amérique du Nord'
+ref role 'Direction Australie'
+ref role 'Direction Europe'
+
 ref cultureInfo fr-FR
+

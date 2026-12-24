@@ -3,10 +3,10 @@
   "name": "b2pays00000000002",
   "position": {
     "x": 16,
-    "y": 92,
+    "y": 218,
     "z": 0,
-    "height": 500,
-    "width": 620,
+    "height": 390,
+    "width": 408,
     "tabOrder": 0
   },
   "visual": {
@@ -178,7 +178,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Écart de chiffre d'affaires 2025 sur 2023, par pays du client (M USD)'"
+                  "Value": "'Écart par pays du client (M USD)'"
                 }
               }
             },

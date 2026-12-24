@@ -57,7 +57,7 @@ spec = {
         {"type": "twocol", "title": "Objectif de la séance : que chacun trouve seul la réponse à ses questions",
          "left": {"heading": "À la fin de la séance, vous saurez", "bullets": [
              "Lire les quatre pages et leurs indicateurs",
-             "Filtrer par année, pays ou catégorie d'un simple clic",
+             "Filtrer en cliquant sur une barre : année, pays, catégorie ou canal",
              "Afficher les montants dans votre devise",
              "Dire d'où vient un chiffre, et quoi faire s'il paraît faux"]},
          "right": {"heading": "Déroulé (45 minutes)", "bullets": [
@@ -71,7 +71,7 @@ spec = {
              {"value": num(q1.loc[2025, "ca_musd"]) + " M$", "label": f"de chiffre d'affaires en 2025, {pct(baisse_2_ans, 0, True)} depuis le pic de {pic} ({num(q1.loc[pic, 'ca_musd'])} M$)", "tone": "focus"},
              {"value": pct(q2c.loc["États-Unis", "part_de_la_baisse"]), "label": "de cette baisse vient des clients américains", "tone": "focus"},
              {"value": pct(var_prix, 0, True), "label": f"pour le prix moyen de l'unité vendue ({num(q2e.loc[2023, 'prix_moyen_unite_usd'])} $ en 2023, {num(q2e.loc[2025, 'prix_moyen_unite_usd'])} $ en 2025)", "tone": "nuit"},
-             {"value": pct(q1.loc[2025, "taux_marge"]), "label": "de taux de marge en 2025 : la rentabilité de chaque vente ne bouge pas", "tone": "nuit"},
+             {"value": pct(q1.loc[2025, "taux_marge"]), "label": "de taux de marge en 2025 : stable, car le programme qui fabrique les données change prix et coûts ensemble", "tone": "nuit"},
          ],
          "takeaway": "Le tableau de bord sert d'abord à suivre cette baisse : où elle se produit, sur quels produits, et si elle s'arrête. "
                      f"En 2025, l'Europe ({pct(q2i.loc['Europe', 'evolution'], 1, True)}) et l'Australie ({pct(q2i.loc['Australie', 'evolution'], 1, True)}) repartent déjà à la hausse.",
@@ -89,16 +89,15 @@ spec = {
          "heading": "Comment la lire", "bullets": [
              "Les cinq cartes du haut donnent l'année 2025.",
              "Les barres : chiffre d'affaires par année, en ligne (bleu nuit) et en magasin (gris).",
-             "La courbe : prix moyen de l'unité vendue. C'est lui qui fait baisser le panier.",
+             "Les courbes : prix moyen de l'unité vendue, et clients actifs par mois.",
              "Cliquer sur une barre filtre toute la page ; cliquer à nouveau annule le filtre."],
          "source": "2016 n'apparaît pas : les ventes commencent le 18 mai 2016, l'année n'est pas comparable."},
         {"type": "image", "title": "Page 2 : « d'où vient la baisse ? » se lit en deux temps",
          "image": "../../powerbi/captures/page2_origine_baisse.png", "alt": "Page D'où vient la baisse",
          "heading": "Comment la lire", "bullets": [
-             "Chaque barre est l'écart de chiffre d'affaires entre 2025 et 2023, en millions de dollars.",
-             "À gauche, le pays du client ; à droite, la catégorie de produit.",
-             "Cliquer sur un pays recalcule les catégories pour ce seul pays.",
-             "Le texte du bas résume ce qu'il faut retenir."],
+             "En haut, l'écart total entre 2025 et 2023, puis ses trois causes : articles vendus, prix, choix de produits.",
+             "En bas, le même écart par pays du client, par catégorie et par canal.",
+             "Cliquer sur un pays recalcule toute la page pour ce seul pays."],
          "source": "Pour une vente en ligne, le pays est celui du client : le « magasin » en ligne n'a pas de pays."},
         {"type": "image", "title": "Page 3 : le classement ABC dit où concentrer le stock et la mise en avant",
          "image": "../../powerbi/captures/page3_produits_abc.png", "alt": "Page Produits ABC",
@@ -107,7 +106,7 @@ spec = {
              f"B : {num(q3.loc['B', 'produits'], 0)} produits, {pct(q3.loc['B', 'part_marge'])} de la marge.",
              f"C : {num(c.produits, 0)} produits, {pct(c.part_marge)} de la marge. Ils sont à revoir.",
              "Cliquer sur une classe filtre la liste de droite."],
-         "source": "Classement calculé sur la marge 2025, du produit le plus rentable au moins rentable."},
+         "source": "Classement calculé sur la marge 2025 du monde entier, du produit le plus rentable au moins rentable. Il ne change pas selon la direction."},
         {"type": "image", "title": "Page 4 : chaque direction lit les ventes dans sa devise",
          "image": "../../powerbi/captures/page4_devises_livraison.png", "alt": "Page Devises et livraison",
          "heading": "Comment la lire", "bullets": [

@@ -1,0 +1,113 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 618.32858682005065,
+            "y": 561.38089983480461
+          },
+          "nodeIndex": "Calendrier",
+          "nodeLineageTag": "b9b87a4e-ff30-4f13-92ea-5c5975c661d5",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 852.35757919427442,
+            "y": 379.6904499174023
+          },
+          "nodeIndex": "Change",
+          "nodeLineageTag": "13534141-cd44-48d3-bae5-caea53a899e3",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 618.35757919427454,
+            "y": 26.256445304488807
+          },
+          "nodeIndex": "Clients",
+          "nodeLineageTag": "29a89764-a9ad-436e-80f1-5c52cecb65b1",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136.3575791942744,
+            "y": 379.6904499174023
+          },
+          "nodeIndex": "Devises",
+          "nodeLineageTag": "40718386-50d4-49a6-afee-ac900468125c",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 481.25537780624904
+          },
+          "nodeIndex": "Magasins",
+          "nodeLineageTag": "ec9ad2c4-cfaf-4aec-90f8-466586fe6924",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50.028719841948828,
+            "y": -50
+          },
+          "nodeIndex": "Produits",
+          "nodeLineageTag": "e39d6a50-aa7c-4872-bd23-886c8924e6e9",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334.18212564104761,
+            "y": 231.89755202828411
+          },
+          "nodeIndex": "Ventes",
+          "nodeLineageTag": "ead6a13a-5abd-4497-9434-808c2b53c496",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

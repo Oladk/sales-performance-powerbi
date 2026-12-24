@@ -100,7 +100,7 @@ FROM ventes_detail v JOIN dim_magasin m USING (magasin)
 WHERE m.pays = 'États-Unis'
 GROUP BY m.nom
 HAVING SUM(ca_usd) FILTER (annee = 2023) > 0 AND SUM(ca_usd) FILTER (annee = 2025) > 0
-ORDER BY evolution;
+ORDER BY evolution, magasin;
 
 -- nom: q2g_effet_prix_et_effet_mix
 -- Le prix moyen de l'unité vendue baisse de 2023 à 2025. Deux causes possibles :
@@ -151,7 +151,67 @@ SELECT continent,
        ROUND(SUM(ca_usd) FILTER (annee = 2025) / SUM(ca_usd) FILTER (annee = 2024) - 1, 3) AS evolution
 FROM ventes_detail
 GROUP BY continent
-ORDER BY evolution;
+ORDER BY evolution, magasin;
+
+-- nom: q2j_volume_prix_mix
+-- L'écart de 2023 à 2025 en trois effets, pour l'ensemble, les États-Unis et les autres pays.
+-- Volume : écart d'unités x prix moyen 2023. Prix : mêmes produits, unités 2025. Choix de produits : le reste.
+WITH base AS (
+    SELECT 'Ensemble' AS zone, * FROM ventes_detail WHERE annee IN (2023, 2025)
+    UNION ALL
+    SELECT CASE WHEN pays_client = 'États-Unis' THEN 'États-Unis' ELSE 'Autres pays' END AS zone, *
+    FROM ventes_detail WHERE annee IN (2023, 2025)
+),
+par_produit AS (
+    SELECT zone, produit,
+           COALESCE(SUM(ca_usd) FILTER (annee = 2023), 0)   AS ca_23, COALESCE(SUM(ca_usd) FILTER (annee = 2025), 0)   AS ca_25,
+           COALESCE(SUM(quantite) FILTER (annee = 2023), 0) AS q_23,  COALESCE(SUM(quantite) FILTER (annee = 2025), 0) AS q_25
+    FROM base GROUP BY zone, produit
+),
+effets AS (
+    SELECT zone, SUM(q_23) AS unites_2023, SUM(q_25) AS unites_2025,
+           SUM(ca_25) - SUM(ca_23)                                                   AS ecart,
+           (SUM(q_25) - SUM(q_23)) * SUM(ca_23) / SUM(q_23)                          AS volume,
+           SUM(CASE WHEN q_23 > 0 AND q_25 > 0 THEN ca_25 - q_25 * ca_23 / q_23 END) AS prix
+    FROM par_produit GROUP BY zone
+)
+SELECT zone, unites_2023, unites_2025,
+       ROUND(ecart / 1e6, 2)                   AS ecart_musd,
+       ROUND(volume / 1e6, 2)                  AS effet_volume_musd,
+       ROUND(prix / 1e6, 2)                    AS effet_prix_musd,
+       ROUND((ecart - volume - prix) / 1e6, 2) AS effet_choix_produits_musd
+FROM effets
+ORDER BY zone = 'Ensemble' DESC, ecart;
+
+-- nom: q2k_etats_unis_par_canal
+-- La baisse américaine, sur le site et en magasin.
+SELECT COALESCE(canal, 'Tous canaux')                                                       AS canal,
+       ROUND(SUM(ca_usd) FILTER (annee = 2023) / 1e6, 2)                                    AS ca_2023_musd,
+       ROUND(SUM(ca_usd) FILTER (annee = 2025) / 1e6, 2)                                    AS ca_2025_musd,
+       ROUND(SUM(ca_usd) FILTER (annee = 2025) / SUM(ca_usd) FILTER (annee = 2023) - 1, 3)  AS evolution,
+       COUNT(DISTINCT client) FILTER (annee = 2023)                                         AS clients_2023,
+       COUNT(DISTINCT client) FILTER (annee = 2025)                                         AS clients_2025
+FROM ventes_detail
+WHERE pays_client = 'États-Unis'
+GROUP BY ROLLUP (canal)
+ORDER BY canal NULLS LAST;
+
+-- nom: q2l_changement_de_tarif
+-- Prix catalogue des mêmes produits, avant et après le 3 juillet 2023 (ventes des six mois de chaque côté).
+WITH p AS (
+    SELECT categorie, produit,
+           AVG(ca_catalogue_usd / quantite) FILTER (date_commande BETWEEN DATE '2023-01-03' AND DATE '2023-07-02') AS avant,
+           AVG(ca_catalogue_usd / quantite) FILTER (date_commande BETWEEN DATE '2023-07-03' AND DATE '2024-01-02') AS apres
+    FROM ventes_detail GROUP BY categorie, produit
+)
+SELECT categorie, COUNT(*) AS produits_compares,
+       ROUND(MEDIAN(apres / avant) - 1, 3) AS variation_mediane,
+       ROUND(MIN(apres / avant) - 1, 3)    AS variation_min,
+       ROUND(MAX(apres / avant) - 1, 3)    AS variation_max
+FROM p
+WHERE avant IS NOT NULL AND apres IS NOT NULL
+GROUP BY categorie
+ORDER BY variation_mediane;
 
 -- nom: q3_abc
 -- Classement ABC sur la marge 2025 : A = produits qui font les 80 premiers pourcents de la marge, B = 80 à 95 %, C = le reste.

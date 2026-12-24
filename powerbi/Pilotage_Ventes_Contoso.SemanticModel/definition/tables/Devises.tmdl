@@ -1,22 +1,26 @@
 table Devises
+	lineageTag: 40718386-50d4-49a6-afee-ac900468125c
 
 	column devise
 		dataType: string
+		lineageTag: 32d63224-17cb-4f77-a7ae-9c7efb1f608c
 		summarizeBy: none
 		sourceColumn: devise
 		sortByColumn: ordre
 
 	column libelle
 		dataType: string
+		lineageTag: 40d6c2f1-6c30-48c5-a3a1-18a81889a2a5
 		summarizeBy: none
 		sourceColumn: libelle
 
 	column ordre
 		dataType: int64
+		isHidden
 		formatString: 0
+		lineageTag: 12cd372f-9561-406a-9af0-106deae80628
 		summarizeBy: none
 		sourceColumn: ordre
-		isHidden
 
 	partition Devises = m
 		mode: import
